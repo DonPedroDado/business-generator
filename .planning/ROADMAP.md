@@ -33,14 +33,14 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User can upload a DOCX file and its content is indexed and retrievable
   4. User can provide a website URL and its crawled content is indexed as internal context
   5. User can view the list of ingested documents and remove individual entries
-**Plans**: TBD
+**Plans**: 5 plans
 
 Plans:
-- [ ] 01-01: Project scaffold — pyproject.toml, dependency pinning, ChromaDB embedded setup, sentence-transformers embedding
-- [ ] 01-02: PDF ingestion pipeline — pymupdf4llm for digital PDFs, pdfplumber for table-heavy documents, post-parse quality gates
-- [ ] 01-03: XLSX/CSV and DOCX ingestion — openpyxl/pandas table-aware parsing, python-docx extraction, chunk-at-structure-boundary strategy
-- [ ] 01-04: Web crawl ingestion — URL crawler with depth limit, content extraction, deduplication
-- [ ] 01-05: Document management — list view, per-document removal, ingestion status tracking with ChromaDB `internal_docs` collection
+- [ ] 01-01-PLAN.md — Project scaffold: pyproject.toml, uv setup, ChromaDB store, IngestResult contract, quality gate, test stubs
+- [ ] 01-02-PLAN.md — PDF ingestion: pymupdf4llm + pdfplumber tables, scanned-PDF detection, partial parse warnings
+- [ ] 01-03-PLAN.md — XLSX/CSV + DOCX ingestion: row-by-row header-prepend chunking, paragraph+table extraction
+- [ ] 01-04-PLAN.md — Web crawl ingestion: crawl4ai BFS depth-2 same-domain, sparse-page JS detection
+- [ ] 01-05-PLAN.md — Document manager: ingest() dispatcher, list_ingested_documents(), remove_document(), human verify
 
 ### Phase 2: Company Identity Pin
 **Goal**: Every analysis is anchored to a company identity summary that the user has reviewed and approved — never regenerated per query
