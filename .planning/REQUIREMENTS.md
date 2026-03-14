@@ -97,45 +97,45 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INGEST-01 | — | Pending |
-| INGEST-02 | — | Pending |
-| INGEST-03 | — | Pending |
-| INGEST-04 | — | Pending |
-| INGEST-05 | — | Pending |
-| SIGNAL-01 | — | Pending |
-| SIGNAL-02 | — | Pending |
-| SIGNAL-03 | — | Pending |
-| SIGNAL-04 | — | Pending |
-| SIGNAL-05 | — | Pending |
-| SIGNAL-06 | — | Pending |
-| BLEND-01 | — | Pending |
-| BLEND-02 | — | Pending |
-| IDENTITY-01 | — | Pending |
-| IDENTITY-02 | — | Pending |
-| IDENTITY-03 | — | Pending |
-| REPORT-01 | — | Pending |
-| REPORT-02 | — | Pending |
-| REPORT-03 | — | Pending |
-| REPORT-04 | — | Pending |
-| DASH-01 | — | Pending |
-| DASH-02 | — | Pending |
-| DASH-03 | — | Pending |
-| DASH-04 | — | Pending |
-| DASH-05 | — | Pending |
-| SDK-01 | — | Pending |
-| SDK-02 | — | Pending |
-| SDK-03 | — | Pending |
-| SDK-04 | — | Pending |
-| CONFIG-01 | — | Pending |
-| CONFIG-02 | — | Pending |
-| CONFIG-03 | — | Pending |
-| CONFIG-04 | — | Pending |
+| INGEST-01 | Phase 1 | Pending |
+| INGEST-02 | Phase 1 | Pending |
+| INGEST-03 | Phase 1 | Pending |
+| INGEST-04 | Phase 1 | Pending |
+| INGEST-05 | Phase 1 | Pending |
+| IDENTITY-01 | Phase 2 | Pending |
+| IDENTITY-02 | Phase 2 | Pending |
+| IDENTITY-03 | Phase 2 | Pending |
+| CONFIG-01 | Phase 3 | Pending |
+| CONFIG-02 | Phase 3 | Pending |
+| CONFIG-03 | Phase 3 | Pending |
+| CONFIG-04 | Phase 3 | Pending |
+| SDK-03 | Phase 3 | Pending |
+| SIGNAL-01 | Phase 4 | Pending |
+| SIGNAL-02 | Phase 4 | Pending |
+| SIGNAL-03 | Phase 4 | Pending |
+| SIGNAL-04 | Phase 4 | Pending |
+| SIGNAL-05 | Phase 4 | Pending |
+| SIGNAL-06 | Phase 4 | Pending |
+| BLEND-01 | Phase 5 | Pending |
+| BLEND-02 | Phase 5 | Pending |
+| REPORT-01 | Phase 6 | Pending |
+| REPORT-02 | Phase 6 | Pending |
+| REPORT-03 | Phase 6 | Pending |
+| REPORT-04 | Phase 6 | Pending |
+| DASH-01 | Phase 7 | Pending |
+| DASH-02 | Phase 7 | Pending |
+| DASH-03 | Phase 7 | Pending |
+| DASH-04 | Phase 7 | Pending |
+| DASH-05 | Phase 7 | Pending |
+| SDK-01 | Phase 8 | Pending |
+| SDK-02 | Phase 8 | Pending |
+| SDK-04 | Phase 8 | Pending |
 
 **Coverage:**
 - v1 requirements: 33 total
-- Mapped to phases: 0
-- Unmapped: 33 ⚠️
+- Mapped to phases: 33
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-14*
-*Last updated: 2026-03-14 after initial definition*
+*Last updated: 2026-03-14 — traceability complete after roadmap creation*
