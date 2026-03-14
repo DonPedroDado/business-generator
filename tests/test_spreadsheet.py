@@ -9,7 +9,6 @@ from business_generator.ingestion.pipeline import IngestStatus
 @pytest.fixture
 def mock_collection(tmp_chroma_client):
     """Isolated ChromaDB collection injected into parsers for test isolation."""
-    import chromadb
     col = tmp_chroma_client.get_or_create_collection(
         name="test_spreadsheet",
         metadata={"hnsw:space": "cosine"},
