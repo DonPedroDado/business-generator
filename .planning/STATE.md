@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Phase 1 context gathered
-last_updated: "2026-03-14T12:15:54.982Z"
+stopped_at: Completed 01-04-PLAN.md
+last_updated: "2026-03-14T20:56:52.209Z"
 last_activity: 2026-03-14 — Roadmap created, all 33 v1 requirements mapped across 8 phases
 progress:
   total_phases: 8
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 5
+  completed_plans: 3
   percent: 0
 ---
 
@@ -50,6 +50,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: —
 
 *Updated after each plan completion*
+| Phase 01 P04 | 8 | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -62,6 +63,13 @@ Recent decisions affecting current work:
 - [Roadmap]: IDENTITY-03 (identity pin injection) established in Phase 2 before any prompt templates written in Phase 6
 - [Roadmap]: SDK-03 (API contract) placed in Phase 3 — designed before SDK implementation in Phase 8
 - [Roadmap]: Phase 4 (market fetchers) parallelizable with Phases 2-3 since it only depends on Phase 1
+- [Phase 01-document-ingestion]: doc_id = SHA-256 of start_url bytes (not content) — re-crawl same URL always replaces prior content
+- [Phase 01-document-ingestion]: _crawl() coroutine isolated from ingest_url_async() for clean AsyncMock unit testing
+- [01-01]: hnsw:space=cosine locked at collection creation — immutable post-creation; Phase 5 score fusion requires cosine
+- [01-01]: DB_PATH resolved via __file__ — safe across all cwd launch contexts
+- [01-01]: ChromaDB metadata values must never be None — build_metadata() defaults source_url to ''
+- [01-01]: tiktoken cl100k_base encoder initialized at module level (not per call — expensive)
+- [01-01]: Chunk IDs use format '{doc_id}::chunk::{i}' — stable, deterministic, collision-free
 
 ### Pending Todos
 
@@ -75,6 +83,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-14T12:15:54.976Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-document-ingestion/01-CONTEXT.md
+Last session: 2026-03-14T20:56:45.348Z
+Stopped at: Completed 01-04-PLAN.md
+Resume file: None
