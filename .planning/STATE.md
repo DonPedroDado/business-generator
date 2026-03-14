@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-03-14T20:57:11.343Z"
+stopped_at: Completed 01-document-ingestion/01-02-PLAN.md
+last_updated: "2026-03-14T20:58:25.214Z"
 last_activity: 2026-03-14 — Roadmap created, all 33 v1 requirements mapped across 8 phases
 progress:
   total_phases: 8
   completed_phases: 0
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -51,6 +51,7 @@ Progress: [░░░░░░░░░░] 0%
 
 *Updated after each plan completion*
 | Phase 01 P04 | 8 | 1 tasks | 2 files |
+| Phase 01-document-ingestion P02 | 2 | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -70,6 +71,8 @@ Recent decisions affecting current work:
 - [01-01]: ChromaDB metadata values must never be None — build_metadata() defaults source_url to ''
 - [01-01]: tiktoken cl100k_base encoder initialized at module level (not per call — expensive)
 - [01-01]: Chunk IDs use format '{doc_id}::chunk::{i}' — stable, deterministic, collision-free
+- [Phase 01-02]: fitz.insert_textbox used in PDF test fixtures (not insert_text) — insert_text clips text at right margin causing false scanned-image detection
+- [Phase 01-02]: Scanned PDF threshold: total word count < 20 across all pages triggers FAILURE with locked error message
 
 ### Pending Todos
 
@@ -83,6 +86,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-14T20:57:11.339Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-03-14T20:58:25.210Z
+Stopped at: Completed 01-document-ingestion/01-02-PLAN.md
 Resume file: None
