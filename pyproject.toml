@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "business-generator"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "chromadb==1.5.5",
+    "onnxruntime==1.22.1",
+    "pymupdf4llm==1.27.2.1",
+    "pdfplumber==0.11.9",
+    "python-docx==1.2.0",
+    "openpyxl==3.1.5",
+    "crawl4ai==0.8.0",
+    "tiktoken",
+    "pandas",
+    "httpx",
+    "beautifulsoup4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/business_generator"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
