@@ -1,0 +1,141 @@
+# Requirements: Market Trend Analyzer
+
+**Defined:** 2026-03-14
+**Core Value:** Every analysis is anchored to a company identity summary so the LLM never loses track of who the company is — regardless of blend ratio setting.
+
+## v1 Requirements
+
+### Document Ingestion
+
+- [ ] **INGEST-01**: User can upload PDF documents and receive clear feedback on parse success or failure (silent failures are not acceptable)
+- [ ] **INGEST-02**: User can upload XLSX/CSV spreadsheets with table-aware parsing that preserves row/column structure
+- [ ] **INGEST-03**: User can upload DOCX/Word documents
+- [ ] **INGEST-04**: User can provide a website URL for the tool to crawl and index as internal context
+- [ ] **INGEST-05**: User can view and manage the list of ingested documents (see what's indexed, remove entries)
+
+### Market Signals
+
+- [ ] **SIGNAL-01**: Tool fetches news articles via NewsAPI for queries relevant to the user's question
+- [ ] **SIGNAL-02**: Tool fetches stock price and financial data via yfinance (no API key required)
+- [ ] **SIGNAL-03**: Tool fetches Reddit discussions and sentiment via PRAW (free API key required)
+- [ ] **SIGNAL-04**: Tool fetches SEC filings (10-K, 10-Q) via EDGAR (no API key required)
+- [ ] **SIGNAL-05**: Tool fetches content from user-provided RSS feed URLs
+- [ ] **SIGNAL-06**: Tool fetches Google Trends data via trendspyg with graceful degradation if the source is unavailable
+
+### Blend Ratio
+
+- [ ] **BLEND-01**: User can set a blend ratio (0–100%) between market signals and internal documents
+- [ ] **BLEND-02**: Blend ratio is applied at retrieval time using alpha-weighted score fusion (`score = alpha × market_score + (1 - alpha) × internal_score`) — not as a prompt instruction
+
+### Company Identity
+
+- [ ] **IDENTITY-01**: Tool auto-generates a company identity summary from uploaded internal documents after ingestion
+- [ ] **IDENTITY-02**: User can review and edit the auto-generated company identity summary before it is pinned
+- [ ] **IDENTITY-03**: Company identity summary is injected as an immutable prefix in every LLM prompt, regardless of blend ratio setting
+
+### Analysis & Report
+
+- [ ] **REPORT-01**: User can type a strategic question in natural language and receive a complete analysis report
+- [ ] **REPORT-02**: Report includes narrative analysis with every claim linked to its source document or market signal
+- [ ] **REPORT-03**: Report includes charts and visual representations of market signal data (e.g., price trends, sentiment over time)
+- [ ] **REPORT-04**: Source attribution is present on every claim — uncited outputs are not acceptable
+
+### Web Dashboard
+
+- [ ] **DASH-01**: User can access all functionality via a web dashboard (Streamlit)
+- [ ] **DASH-02**: Dashboard includes document upload with per-file ingestion progress and error feedback
+- [ ] **DASH-03**: Dashboard includes the blend ratio slider that controls retrieval weighting
+- [ ] **DASH-04**: Dashboard displays the company identity summary with inline edit capability
+- [ ] **DASH-05**: Dashboard renders the complete report with charts and source links
+
+### Python SDK
+
+- [ ] **SDK-01**: Developer can install the tool as a Python package via pip
+- [ ] **SDK-02**: SDK exposes a structured result object (not raw strings) for analysis queries, enabling downstream programmatic use
+- [ ] **SDK-03**: SDK has a documented public API contract designed before implementation
+- [ ] **SDK-04**: Developer can run the full analysis pipeline programmatically (ingest → fetch → blend → report)
+
+### LLM Configuration
+
+- [ ] **CONFIG-01**: User can configure OpenAI as the LLM provider (GPT-4o, GPT-4 Turbo, etc.)
+- [ ] **CONFIG-02**: User can configure Anthropic as the LLM provider (Claude models)
+- [ ] **CONFIG-03**: User can configure Mistral as the LLM provider
+- [ ] **CONFIG-04**: User can configure Ollama for fully local/offline LLM inference (no external API calls)
+
+## v2 Requirements
+
+### Interfaces
+
+- **CLI-01**: User can run analyses and ingest documents via a command-line interface
+- **API-01**: Tool exposes a REST API for integration into other tools and workflows
+- **API-02**: REST API is documented with OpenAPI/Swagger spec
+
+### Quality
+
+- **QUAL-01**: Cross-encoder reranker improves retrieval precision for large document corpora (1K+ documents)
+- **QUAL-02**: User can configure the embedding model (fast default vs. domain-specific larger model)
+
+### Automation
+
+- **AUTO-01**: User can schedule recurring analyses (e.g., weekly market briefing on the same question)
+- **AUTO-02**: SDK supports batch analysis across multiple questions
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Cloud-hosted / managed service | Apache 2.0 open-source only — no SaaS offering |
+| Built-in LLM hosting | User always brings their own API key |
+| Real-time streaming responses | Breaks report coherence — full report is the right output unit |
+| Twitter/X monitoring | API cost is prohibitive for open-source users |
+| Multi-user / team collaboration | Local-first single-user tool for v1 |
+| Report export to PDF/Word | Deferred — web rendering is sufficient for v1 |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| INGEST-01 | — | Pending |
+| INGEST-02 | — | Pending |
+| INGEST-03 | — | Pending |
+| INGEST-04 | — | Pending |
+| INGEST-05 | — | Pending |
+| SIGNAL-01 | — | Pending |
+| SIGNAL-02 | — | Pending |
+| SIGNAL-03 | — | Pending |
+| SIGNAL-04 | — | Pending |
+| SIGNAL-05 | — | Pending |
+| SIGNAL-06 | — | Pending |
+| BLEND-01 | — | Pending |
+| BLEND-02 | — | Pending |
+| IDENTITY-01 | — | Pending |
+| IDENTITY-02 | — | Pending |
+| IDENTITY-03 | — | Pending |
+| REPORT-01 | — | Pending |
+| REPORT-02 | — | Pending |
+| REPORT-03 | — | Pending |
+| REPORT-04 | — | Pending |
+| DASH-01 | — | Pending |
+| DASH-02 | — | Pending |
+| DASH-03 | — | Pending |
+| DASH-04 | — | Pending |
+| DASH-05 | — | Pending |
+| SDK-01 | — | Pending |
+| SDK-02 | — | Pending |
+| SDK-03 | — | Pending |
+| SDK-04 | — | Pending |
+| CONFIG-01 | — | Pending |
+| CONFIG-02 | — | Pending |
+| CONFIG-03 | — | Pending |
+| CONFIG-04 | — | Pending |
+
+**Coverage:**
+- v1 requirements: 33 total
+- Mapped to phases: 0
+- Unmapped: 33 ⚠️
+
+---
+*Requirements defined: 2026-03-14*
+*Last updated: 2026-03-14 after initial definition*
