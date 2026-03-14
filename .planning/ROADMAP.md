@@ -12,7 +12,7 @@ Build a local-first market intelligence tool in eight focused phases. Phases 1-3
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Document Ingestion** - Upload and index internal business documents with validated chunking quality
+- [x] **Phase 1: Document Ingestion** - Upload and index internal business documents with validated chunking quality
 - [ ] **Phase 2: Company Identity Pin** - Auto-generate, review, persist, and inject the company identity summary
 - [ ] **Phase 3: LLM Configuration + SDK API Contract** - Wire provider-agnostic LLM support and design the public SDK contract before implementation
 - [ ] **Phase 4: Market Data Fetchers** - Async multi-source market signal ingestion with rate limiting and graceful degradation
@@ -36,11 +36,11 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 5 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Project scaffold: pyproject.toml, uv setup, ChromaDB store, IngestResult contract, quality gate, test stubs
-- [ ] 01-02-PLAN.md — PDF ingestion: pymupdf4llm + pdfplumber tables, scanned-PDF detection, partial parse warnings
-- [ ] 01-03-PLAN.md — XLSX/CSV + DOCX ingestion: row-by-row header-prepend chunking, paragraph+table extraction
-- [ ] 01-04-PLAN.md — Web crawl ingestion: crawl4ai BFS depth-2 same-domain, sparse-page JS detection
-- [ ] 01-05-PLAN.md — Document manager: ingest() dispatcher, list_ingested_documents(), remove_document(), human verify
+- [x] 01-01-PLAN.md — Project scaffold: pyproject.toml, uv setup, ChromaDB store, IngestResult contract, quality gate, test stubs
+- [x] 01-02-PLAN.md — PDF ingestion: pymupdf4llm + pdfplumber tables, scanned-PDF detection, partial parse warnings
+- [x] 01-03-PLAN.md — XLSX/CSV + DOCX ingestion: row-by-row header-prepend chunking, paragraph+table extraction
+- [x] 01-04-PLAN.md — Web crawl ingestion: crawl4ai BFS depth-2 same-domain, sparse-page JS detection
+- [x] 01-05-PLAN.md — Document manager: ingest() dispatcher, list_ingested_documents(), remove_document(), human verify
 
 ### Phase 2: Company Identity Pin
 **Goal**: Every analysis is anchored to a company identity summary that the user has reviewed and approved — never regenerated per query
@@ -179,7 +179,7 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Document Ingestion | 4/5 | In Progress|  |
+| 1. Document Ingestion | 5/5 | Complete | 2026-03-14 |
 | 2. Company Identity Pin | 0/3 | Not started | - |
 | 3. LLM Configuration + SDK API Contract | 0/3 | Not started | - |
 | 4. Market Data Fetchers | 0/6 | Not started | - |

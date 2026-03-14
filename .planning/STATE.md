@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Completed 01-document-ingestion/01-02-PLAN.md
-last_updated: "2026-03-14T20:58:25.214Z"
-last_activity: 2026-03-14 — Roadmap created, all 33 v1 requirements mapped across 8 phases
+status: in_progress
+stopped_at: Completed 01-document-ingestion/01-05-PLAN.md
+last_updated: "2026-03-14T21:03:30Z"
+last_activity: 2026-03-14 — Phase 1 complete: all 5 plans delivered, INGEST-01 through INGEST-05 satisfied
 progress:
   total_phases: 8
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 5
-  completed_plans: 4
-  percent: 0
+  completed_plans: 5
+  percent: 13
 ---
 
 # Project State
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-14)
 
 ## Current Position
 
-Phase: 1 of 8 (Document Ingestion)
-Plan: 0 of 5 in current phase
-Status: Ready to plan
-Last activity: 2026-03-14 — Roadmap created, all 33 v1 requirements mapped across 8 phases
+Phase: 1 of 8 (Document Ingestion) — COMPLETE
+Plan: 5 of 5 in current phase (all plans complete)
+Status: Phase 1 complete — ready for Phase 2
+Last activity: 2026-03-14 — Phase 1 complete: all 5 plans delivered, INGEST-01 through INGEST-05 satisfied
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█░░░░░░░░░] 13%
 
 ## Performance Metrics
 
@@ -73,6 +73,9 @@ Recent decisions affecting current work:
 - [01-01]: Chunk IDs use format '{doc_id}::chunk::{i}' — stable, deterministic, collision-free
 - [Phase 01-02]: fitz.insert_textbox used in PDF test fixtures (not insert_text) — insert_text clips text at right margin causing false scanned-image detection
 - [Phase 01-02]: Scanned PDF threshold: total word count < 20 across all pages triggers FAILURE with locked error message
+- [01-05]: Extension dispatch table (_EXTENSION_DISPATCH) maps suffix to private handler name string; globals() lookup keeps dispatch extensible without if/elif chains
+- [01-05]: URL convenience routing: ingest(path="https://...") auto-redirects to ingest_url — callers do not need to select url= kwarg explicitly
+- [01-05]: manager.py is thin — no business logic, only routing and collection management — keeps parsers independently testable
 
 ### Pending Todos
 
@@ -86,6 +89,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-14T20:58:25.210Z
-Stopped at: Completed 01-document-ingestion/01-02-PLAN.md
+Last session: 2026-03-14T21:03:30Z
+Stopped at: Completed 01-document-ingestion/01-05-PLAN.md (Phase 1 complete)
 Resume file: None
