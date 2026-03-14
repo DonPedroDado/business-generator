@@ -7,11 +7,11 @@
 
 ### Document Ingestion
 
-- [ ] **INGEST-01**: User can upload PDF documents and receive clear feedback on parse success or failure (silent failures are not acceptable)
-- [ ] **INGEST-02**: User can upload XLSX/CSV spreadsheets with table-aware parsing that preserves row/column structure
-- [ ] **INGEST-03**: User can upload DOCX/Word documents
+- [x] **INGEST-01**: User can upload PDF documents and receive clear feedback on parse success or failure (silent failures are not acceptable)
+- [x] **INGEST-02**: User can upload XLSX/CSV spreadsheets with table-aware parsing that preserves row/column structure
+- [x] **INGEST-03**: User can upload DOCX/Word documents
 - [x] **INGEST-04**: User can provide a website URL for the tool to crawl and index as internal context
-- [ ] **INGEST-05**: User can view and manage the list of ingested documents (see what's indexed, remove entries)
+- [x] **INGEST-05**: User can view and manage the list of ingested documents (see what's indexed, remove entries)
 
 ### Market Signals
 
@@ -97,11 +97,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INGEST-01 | Phase 1 | Pending |
-| INGEST-02 | Phase 1 | Pending |
-| INGEST-03 | Phase 1 | Pending |
+| INGEST-01 | Phase 1 | Complete |
+| INGEST-02 | Phase 1 | Complete |
+| INGEST-03 | Phase 1 | Complete |
 | INGEST-04 | Phase 1 | Complete |
-| INGEST-05 | Phase 1 | Pending |
+| INGEST-05 | Phase 1 | Complete |
 | IDENTITY-01 | Phase 2 | Pending |
 | IDENTITY-02 | Phase 2 | Pending |
 | IDENTITY-03 | Phase 2 | Pending |
