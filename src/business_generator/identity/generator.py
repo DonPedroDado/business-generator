@@ -4,13 +4,18 @@ IDENTITY-01: Auto-generates a structured company identity from indexed ChromaDB 
 on explicit user request. Stateless — no writes to SQLite.
 """
 import json
-import os
 from pathlib import Path
 
 import litellm
 from pydantic import ValidationError
 
 from business_generator.config import CONFIG_PATH
+from business_generator.config_loader import (
+    ConfigError,
+    _build_model_string,
+    load_llm_config,
+    validate_llm_config,
+)
 from business_generator.identity.models import CompanyIdentity
 from business_generator.identity.pipeline import IdentityResult, IdentityStatus
 from business_generator.ingestion.store import get_or_create_internal_docs_collection
@@ -27,63 +32,11 @@ Return a JSON object with exactly these fields:
 Be concise. Total response must fit in 500 tokens."""
 
 
-def load_llm_config(config_path: Path) -> dict:
-    """Load LLM config from file and apply env var overrides.
-
-    Reads data/config.json if it exists, then overrides with environment variables.
-    Returns a dict (may be incomplete — call validate_llm_config to check).
-    """
-    config: dict = {}
-    if config_path.exists():
-        config = json.loads(config_path.read_text())
-
-    # Env var overrides — last write wins for api_key if multiple are set
-    env_map = [
-        ("LLM_PROVIDER", "provider"),
-        ("LLM_MODEL", "model"),
-        ("OPENAI_API_KEY", "api_key"),
-        ("ANTHROPIC_API_KEY", "api_key"),
-        ("MISTRAL_API_KEY", "api_key"),
-    ]
-    for env_key, cfg_key in env_map:
-        if env_key in os.environ:
-            config[cfg_key] = os.environ[env_key]
-
-    return config
-
-
-def validate_llm_config(config: dict) -> str | None:
-    """Validate that the config contains all required keys.
-
-    For provider='ollama', sets api_key='ollama' if missing (LiteLLM requires non-None).
-    Returns an error string if invalid, None if valid.
-    """
-    if config.get("provider") == "ollama" and not config.get("api_key"):
-        config["api_key"] = "ollama"
-
-    required = {"provider", "model", "api_key"}
-    missing = required - set(config.keys())
-    if missing:
-        return (
-            f"LLM config missing required keys: {', '.join(sorted(missing))}. "
-            "Set in data/config.json or via environment variables."
-        )
-    return None
-
-
-def _build_model_string(provider: str, model: str) -> str:
-    """Build the LiteLLM model string.
-
-    OpenAI uses model name as-is (e.g. 'gpt-4o').
-    All other providers use 'provider/model' (e.g. 'anthropic/claude-3-5-sonnet-20241022').
-    """
-    if provider == "openai":
-        return model
-    return f"{provider}/{model}"
-
-
 def _call_llm(chunks: list[str], config: dict) -> CompanyIdentity:
     """Build LiteLLM kwargs, call completion, parse response into CompanyIdentity.
+
+    Uses identity-specific parameters (max_tokens=500, temperature=0.1) rather
+    than _build_litellm_kwargs — these are fixed for the identity extraction task.
 
     Raises:
         json.JSONDecodeError: if response content is not valid JSON.
@@ -157,9 +110,10 @@ def generate_identity(
     if config is None:
         config = load_llm_config(config_path or CONFIG_PATH)
 
-    error_msg = validate_llm_config(config)
-    if error_msg:
-        return IdentityResult(status=IdentityStatus.LLM_ERROR, error=error_msg)
+    try:
+        validate_llm_config(config)
+    except ConfigError as exc:
+        return IdentityResult(status=IdentityStatus.LLM_ERROR, error=str(exc))
 
     # Step 4: Call LLM and parse response
     try:

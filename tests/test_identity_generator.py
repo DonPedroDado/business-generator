@@ -6,13 +6,20 @@ Covers all four required behaviors:
   - NO_DOCUMENTS: collection is empty → clear error message
   - VALIDATION_ERROR: LLM returns malformed JSON → typed error result
 """
-from unittest.mock import patch
+import json
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 from business_generator.identity.generator import generate_identity
 from business_generator.identity.pipeline import IdentityStatus
-from tests.conftest import mock_llm_response
+
+
+def mock_llm_response(identity_dict: dict) -> MagicMock:
+    """Return a MagicMock that mimics a litellm completion response."""
+    mock = MagicMock()
+    mock.choices[0].message.content = json.dumps(identity_dict)
+    return mock
 
 VALID_IDENTITY_DICT = {
     "company_name": "Acme Corp",
