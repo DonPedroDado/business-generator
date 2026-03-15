@@ -51,12 +51,12 @@ Plans:
   2. User can read, edit, and approve the auto-generated identity summary before it is pinned
   3. The pinned identity summary appears as an immutable prefix in every LLM prompt at the primacy position — visible in debug output
   4. The identity summary persists to SQLite and is loaded from disk on every subsequent request (not regenerated)
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 02-01: Identity generation — LiteLLM-based summarizer over internal doc chunks, 500-token budget enforcement, Pydantic identity schema
-- [ ] 02-02: SQLite persistence — identity store schema, save/load/update operations, migration path for re-generation
-- [ ] 02-03: Prompt injection — primacy-position injector, immutable prefix enforcement, debug logging to verify injection on every call
+- [ ] 02-01-PLAN.md — Identity contracts + generator: CompanyIdentity model, IdentityResult types, LiteLLM call over ChromaDB chunks, test stubs
+- [ ] 02-02-PLAN.md — SQLite persistence: identity_versions store, approve/prune/revert, version history (last 3), diff computation
+- [ ] 02-03-PLAN.md — Prompt injection + manager: render_prose(), primacy-position inject_identity(), public manager API for Phases 3+
 
 ### Phase 3: LLM Configuration + SDK API Contract
 **Goal**: Any supported LLM provider works end-to-end and the public SDK contract is locked before implementation begins
