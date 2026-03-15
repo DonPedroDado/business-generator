@@ -15,12 +15,12 @@
 
 ### Market Signals
 
-- [ ] **SIGNAL-01**: Tool fetches news articles via NewsAPI for queries relevant to the user's question
-- [ ] **SIGNAL-02**: Tool fetches stock price and financial data via yfinance (no API key required)
-- [ ] **SIGNAL-03**: Tool fetches Reddit discussions and sentiment via PRAW (free API key required)
-- [ ] **SIGNAL-04**: Tool fetches SEC filings (10-K, 10-Q) via EDGAR (no API key required)
-- [ ] **SIGNAL-05**: Tool fetches content from user-provided RSS feed URLs
-- [ ] **SIGNAL-06**: Tool fetches Google Trends data via trendspyg with graceful degradation if the source is unavailable
+- [x] **SIGNAL-01**: Tool fetches news articles via NewsAPI for queries relevant to the user's question
+- [x] **SIGNAL-02**: Tool fetches stock price and financial data via yfinance (no API key required)
+- [x] **SIGNAL-03**: Tool fetches Reddit discussions and sentiment via PRAW (free API key required)
+- [x] **SIGNAL-04**: Tool fetches SEC filings (10-K, 10-Q) via EDGAR (no API key required)
+- [x] **SIGNAL-05**: Tool fetches content from user-provided RSS feed URLs
+- [x] **SIGNAL-06**: Tool fetches Google Trends data via trendspyg with graceful degradation if the source is unavailable
 
 ### Blend Ratio
 
@@ -110,12 +110,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CONFIG-03 | Phase 3 | Complete |
 | CONFIG-04 | Phase 3 | Complete |
 | SDK-03 | Phase 3 | Complete |
-| SIGNAL-01 | Phase 4 | Pending |
-| SIGNAL-02 | Phase 4 | Pending |
-| SIGNAL-03 | Phase 4 | Pending |
-| SIGNAL-04 | Phase 4 | Pending |
-| SIGNAL-05 | Phase 4 | Pending |
-| SIGNAL-06 | Phase 4 | Pending |
+| SIGNAL-01 | Phase 4 | Complete |
+| SIGNAL-02 | Phase 4 | Complete |
+| SIGNAL-03 | Phase 4 | Complete |
+| SIGNAL-04 | Phase 4 | Complete |
+| SIGNAL-05 | Phase 4 | Complete |
+| SIGNAL-06 | Phase 4 | Complete |
 | BLEND-01 | Phase 5 | Pending |
 | BLEND-02 | Phase 5 | Pending |
 | REPORT-01 | Phase 6 | Pending |
