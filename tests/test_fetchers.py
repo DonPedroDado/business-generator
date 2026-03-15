@@ -453,14 +453,85 @@ async def test_rss_fetcher_partial(sample_rss_xml):
     assert result.items_fetched > 0
 
 
-@pytest.mark.xfail(reason="implemented in plan 04-03", strict=False)
-def test_stock_fetcher():
+@pytest.mark.asyncio
+async def test_stock_fetcher():
+    """StockFetcher returns SUCCESS with items_fetched==1 when yf.Ticker.history succeeds."""
     from business_generator.fetchers.stock import StockFetcher
-    from business_generator.fetchers import FetchResult
+    from business_generator.fetchers import FetchResult, FetchStatus
 
-    fetcher = StockFetcher(tickers=["AAPL"])
-    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    _doc = "AAPL price history (1y):\nDate,Open,High,Low,Close,Volume\n2026-01-01,150.00,155.00,148.00,153.00,1000000\n"
+    _meta = {"source": "yfinance", "ticker": "AAPL", "source_url": "", "period": "1y"}
+
+    with patch("asyncio.to_thread", return_value=(_doc, _meta)):
+        fetcher = StockFetcher(tickers=["AAPL"])
+        result = await fetcher.fetch("test query")
+
     assert isinstance(result, FetchResult)
+    assert result.status == FetchStatus.SUCCESS
+    assert result.items_fetched == 1
+    assert len(result.documents) == 1
+    assert result.metadatas[0]["ticker"] == "AAPL"
+    assert result.metadatas[0]["source"] == "yfinance"
+    # No None values in metadata
+    for v in result.metadatas[0].values():
+        assert v is not None
+
+
+@pytest.mark.asyncio
+async def test_stock_fetcher_empty_tickers():
+    """StockFetcher with no tickers returns SKIPPED."""
+    from business_generator.fetchers.stock import StockFetcher
+    from business_generator.fetchers import FetchStatus
+
+    fetcher = StockFetcher(tickers=[])
+    result = await fetcher.fetch("test query")
+
+    assert result.status == FetchStatus.SKIPPED
+    assert result.error == "No tickers configured"
+
+
+@pytest.mark.asyncio
+async def test_stock_fetcher_partial():
+    """StockFetcher returns PARTIAL when one ticker succeeds, one raises ValueError."""
+    from business_generator.fetchers.stock import StockFetcher
+    from business_generator.fetchers import FetchStatus
+
+    _doc = "AAPL price history (1y):\nDate,Open,High,Low,Close\n"
+    _meta = {"source": "yfinance", "ticker": "AAPL", "source_url": "", "period": "1y"}
+
+    call_count = 0
+
+    async def mock_to_thread(fn, *args, **kwargs):
+        nonlocal call_count
+        call_count += 1
+        if call_count == 1:
+            return (_doc, _meta)
+        raise ValueError("No price history for MSFT")
+
+    with patch("asyncio.to_thread", side_effect=mock_to_thread):
+        fetcher = StockFetcher(tickers=["AAPL", "MSFT"])
+        result = await fetcher.fetch("test query")
+
+    assert result.status == FetchStatus.PARTIAL
+    assert result.items_fetched == 1
+    assert "MSFT" in result.error
+
+
+@pytest.mark.asyncio
+async def test_stock_fetcher_all_fail():
+    """StockFetcher returns FAILED when all tickers raise."""
+    from business_generator.fetchers.stock import StockFetcher
+    from business_generator.fetchers import FetchStatus
+
+    async def mock_to_thread(fn, *args, **kwargs):
+        raise ValueError("No data")
+
+    with patch("asyncio.to_thread", side_effect=mock_to_thread):
+        fetcher = StockFetcher(tickers=["AAPL", "MSFT"])
+        result = await fetcher.fetch("test query")
+
+    assert result.status == FetchStatus.FAILED
+    assert result.items_fetched == 0
 
 
 @pytest.mark.xfail(reason="implemented in plan 04-03", strict=False)
