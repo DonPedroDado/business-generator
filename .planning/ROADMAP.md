@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Document Ingestion** - Upload and index internal business documents with validated chunking quality
 - [x] **Phase 2: Company Identity Pin** - Auto-generate, review, persist, and inject the company identity summary (completed 2026-03-15)
-- [ ] **Phase 3: LLM Configuration + SDK API Contract** - Wire provider-agnostic LLM support and design the public SDK contract before implementation
+- [x] **Phase 3: LLM Configuration + SDK API Contract** - Wire provider-agnostic LLM support and design the public SDK contract before implementation (completed 2026-03-15)
 - [ ] **Phase 4: Market Data Fetchers** - Async multi-source market signal ingestion with rate limiting and graceful degradation
 - [ ] **Phase 5: Blend Ratio + Score Fusion** - Retrieval-time alpha-weighted score fusion wiring both data pools into the query orchestrator
 - [ ] **Phase 6: Report Generation + Citation Grounding** - Structured reports with charts, source attribution, and programmatic citation verification
@@ -181,7 +181,7 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 |-------|----------------|--------|-----------|
 | 1. Document Ingestion | 5/5 | Complete | 2026-03-14 |
 | 2. Company Identity Pin | 3/3 | Complete   | 2026-03-15 |
-| 3. LLM Configuration + SDK API Contract | 2/3 | In Progress|  |
+| 3. LLM Configuration + SDK API Contract | 3/3 | Complete   | 2026-03-15 |
 | 4. Market Data Fetchers | 0/6 | Not started | - |
 | 5. Blend Ratio + Score Fusion | 0/3 | Not started | - |
 | 6. Report Generation + Citation Grounding | 0/5 | Not started | - |

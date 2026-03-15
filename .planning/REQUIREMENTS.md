@@ -52,7 +52,7 @@
 
 - [ ] **SDK-01**: Developer can install the tool as a Python package via pip
 - [ ] **SDK-02**: SDK exposes a structured result object (not raw strings) for analysis queries, enabling downstream programmatic use
-- [ ] **SDK-03**: SDK has a documented public API contract designed before implementation
+- [x] **SDK-03**: SDK has a documented public API contract designed before implementation
 - [ ] **SDK-04**: Developer can run the full analysis pipeline programmatically (ingest → fetch → blend → report)
 
 ### LLM Configuration
@@ -109,7 +109,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CONFIG-02 | Phase 3 | Complete |
 | CONFIG-03 | Phase 3 | Complete |
 | CONFIG-04 | Phase 3 | Complete |
-| SDK-03 | Phase 3 | Pending |
+| SDK-03 | Phase 3 | Complete |
 | SIGNAL-01 | Phase 4 | Pending |
 | SIGNAL-02 | Phase 4 | Pending |
 | SIGNAL-03 | Phase 4 | Pending |
