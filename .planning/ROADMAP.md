@@ -68,12 +68,12 @@ Plans:
   3. User can configure Mistral as the LLM provider with the same config structure
   4. User can configure Ollama for fully local inference — no external API calls leave the machine
   5. The public SDK API contract (`Analyzer` class methods, parameters, return types) is documented and approved before any SDK code is written
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: LiteLLM provider abstraction — config schema for all four providers, API key loading, model selection, Ollama local path
-- [ ] 03-02: Provider integration tests — one round-trip test per provider (OpenAI, Anthropic, Mistral, Ollama) verifying identity injection + LLM response
-- [ ] 03-03: SDK API contract design — `Analyzer` class interface specification, method signatures, structured result types, documented before implementation
+- [ ] 03-01-PLAN.md — config_loader.py: provider-matched env var resolution, ConfigError, validate_llm_config, refactor generator.py, unit tests
+- [ ] 03-02-PLAN.md — Provider integration tests: real API round-trips per provider, skip-unless-key pattern, Ollama imperative skip
+- [ ] 03-03-PLAN.md — Analyzer SDK stub: AnalysisResult/SourceRef/ChartSpec dataclasses, Analyzer class stub, contract tests
 
 ### Phase 4: Market Data Fetchers
 **Goal**: The tool can pull live market signals from all six sources with rate limiting, caching, and graceful degradation per source
