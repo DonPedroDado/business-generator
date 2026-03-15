@@ -32,6 +32,9 @@ packages = ["src/business_generator"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+markers = [
+    "integration: real API calls, skipped unless provider env vars are set",
+]
 
 [tool.ruff]
 line-length = 100
