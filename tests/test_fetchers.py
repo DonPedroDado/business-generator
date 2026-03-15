@@ -373,14 +373,84 @@ async def test_news_fetcher_api_error(monkeypatch):
     assert "API quota exceeded" in result.error
 
 
-@pytest.mark.xfail(reason="implemented in plan 04-02", strict=False)
-def test_rss_fetcher():
+@pytest.mark.asyncio
+async def test_rss_fetcher(sample_rss_xml):
+    """RSSFetcher returns SUCCESS with 2 entries when httpx fetch succeeds."""
     from business_generator.fetchers.rss import RSSFetcher
-    from business_generator.fetchers import FetchResult
+    from business_generator.fetchers import FetchResult, FetchStatus
 
-    fetcher = RSSFetcher(feed_urls=["https://example.com/feed"])
-    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    mock_response = MagicMock()
+    mock_response.text = sample_rss_xml
+    mock_response.raise_for_status = MagicMock()
+
+    mock_client = AsyncMock()
+    mock_client.get = AsyncMock(return_value=mock_response)
+    mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+    mock_client.__aexit__ = AsyncMock(return_value=None)
+
+    with patch("httpx.AsyncClient", return_value=mock_client):
+        fetcher = RSSFetcher(feed_urls=["https://example.com/feed.rss"])
+        result = await fetcher.fetch("test query")
+
     assert isinstance(result, FetchResult)
+    assert result.status == FetchStatus.SUCCESS
+    assert result.items_fetched == 2
+    assert len(result.documents) == 2
+    # Documents contain title and description (summary in feedparser)
+    assert "Market Expansion Opportunities in ASEAN" in result.documents[0]
+    assert "Regional Economic Outlook" in result.documents[1]
+    # No None values in metadatas
+    for meta in result.metadatas:
+        for v in meta.values():
+            assert v is not None
+
+
+@pytest.mark.asyncio
+async def test_rss_fetcher_empty_urls():
+    """RSSFetcher with empty feed_urls returns SKIPPED."""
+    from business_generator.fetchers.rss import RSSFetcher
+    from business_generator.fetchers import FetchStatus
+
+    fetcher = RSSFetcher(feed_urls=[])
+    result = await fetcher.fetch("test query")
+
+    assert result.status == FetchStatus.SKIPPED
+    assert result.error == "No RSS feed URLs configured"
+
+
+@pytest.mark.asyncio
+async def test_rss_fetcher_partial(sample_rss_xml):
+    """RSSFetcher returns PARTIAL when one URL succeeds and one raises an httpx error."""
+    import httpx
+    from business_generator.fetchers.rss import RSSFetcher
+    from business_generator.fetchers import FetchStatus
+
+    mock_response = MagicMock()
+    mock_response.text = sample_rss_xml
+    mock_response.raise_for_status = MagicMock()
+
+    call_count = 0
+
+    async def get_side_effect(url, **kwargs):
+        nonlocal call_count
+        call_count += 1
+        if call_count == 1:
+            return mock_response
+        raise httpx.HTTPError("connection refused")
+
+    mock_client = AsyncMock()
+    mock_client.get = get_side_effect
+    mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+    mock_client.__aexit__ = AsyncMock(return_value=None)
+
+    with patch("httpx.AsyncClient", return_value=mock_client):
+        fetcher = RSSFetcher(
+            feed_urls=["https://good.example.com/feed", "https://bad.example.com/feed"]
+        )
+        result = await fetcher.fetch("test query")
+
+    assert result.status == FetchStatus.PARTIAL
+    assert result.items_fetched > 0
 
 
 @pytest.mark.xfail(reason="implemented in plan 04-03", strict=False)
