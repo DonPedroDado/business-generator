@@ -25,7 +25,7 @@
 ### Blend Ratio
 
 - [ ] **BLEND-01**: User can set a blend ratio (0–100%) between market signals and internal documents
-- [ ] **BLEND-02**: Blend ratio is applied at retrieval time using alpha-weighted score fusion (`score = alpha × market_score + (1 - alpha) × internal_score`) — not as a prompt instruction
+- [x] **BLEND-02**: Blend ratio is applied at retrieval time using alpha-weighted score fusion (`score = alpha × market_score + (1 - alpha) × internal_score`) — not as a prompt instruction
 
 ### Company Identity
 
@@ -117,7 +117,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SIGNAL-05 | Phase 4 | Complete |
 | SIGNAL-06 | Phase 4 | Complete |
 | BLEND-01 | Phase 5 | Pending |
-| BLEND-02 | Phase 5 | Pending |
+| BLEND-02 | Phase 5 | Complete |
 | REPORT-01 | Phase 6 | Pending |
 | REPORT-02 | Phase 6 | Pending |
 | REPORT-03 | Phase 6 | Pending |

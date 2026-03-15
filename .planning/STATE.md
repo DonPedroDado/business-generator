@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Phase 5 context gathered
-last_updated: "2026-03-15T18:16:36.176Z"
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-03-15T18:41:00.347Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
   completed_phases: 4
-  total_plans: 17
-  completed_plans: 17
+  total_plans: 20
+  completed_plans: 18
   percent: 15
 ---
 
@@ -63,6 +63,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 04-market-data-fetchers P04 | 2 | 1 tasks | 3 files |
 | Phase 04-market-data-fetchers P05 | 5 | 1 tasks | 3 files |
 | Phase 04-market-data-fetchers P06 | 30 | 2 tasks | 4 files |
+| Phase 05-blend-ratio-score-fusion P01 | 4 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -123,6 +124,10 @@ Recent decisions affecting current work:
 - [Phase 04-06]: market_data ChromaDB collection uses hnsw:space=cosine — identical to internal_docs; immutable post-creation; required for Phase 5 score fusion on both collections
 - [Phase 04-06]: Chunk IDs for market_data use format {source}::{doc_index}::chunk::{chunk_index} — distinct from internal_docs sha256-prefixed chunk IDs
 - [Phase 04-06]: build_source_status_table() iterates canonical _ALL_SOURCES list — missing sources auto-fill as skipped; always returns exactly 6 entries
+- [Phase 05-01]: fuse_scores() is a pure function — no ChromaDB calls inside; receives pre-fetched result dicts from query.py
+- [Phase 05-01]: Negative fused_scores are valid (anti-correlated chunks, distance > 1.0) — never clamped to [0, 1]
+- [Phase 05-01]: _compute_split() returns (0, k) at alpha=0.0 and (k, 0) at alpha=1.0 — caller skips the zero-count collection entirely
+- [Phase 05-01]: chunks[:k] trim applied after sort — handles ceil over-fetch where market_n + internal_n may exceed k by 1
 
 ### Pending Todos
 
@@ -136,6 +141,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T18:16:36.171Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-blend-ratio-score-fusion/05-CONTEXT.md
+Last session: 2026-03-15T18:41:00.342Z
+Stopped at: Completed 05-01-PLAN.md
+Resume file: None
