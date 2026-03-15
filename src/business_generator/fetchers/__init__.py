@@ -9,6 +9,7 @@ from .cache import FetchCache, CACHE_TTL_SECONDS
 from .edgar import EdgarFetcher
 from .news import NewsFetcher
 from .orchestrator import fetch_all, DEFAULT_TIMEOUTS
+from .reddit import RedditFetcher, REDDIT_SUBREDDITS
 from .rss import RSSFetcher
 from .stock import StockFetcher
 
@@ -22,6 +23,8 @@ __all__ = [
     "DEFAULT_TIMEOUTS",
     "EdgarFetcher",
     "NewsFetcher",
+    "RedditFetcher",
+    "REDDIT_SUBREDDITS",
     "RSSFetcher",
     "StockFetcher",
 ]
