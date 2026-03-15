@@ -296,3 +296,73 @@ def test_both_empty_raises(internal_docs, market_data, monkeypatch):
 
     with pytest.raises(RetrievalError):
         query_mod.query_fused("anything", alpha=0.5, k=10)
+
+
+# ---------------------------------------------------------------------------
+# Phase 5: Integration tests — real ChromaDB, no mocks (except collection injection)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.integration
+def test_integration_alpha_zero_exclusive_internal(chroma_dual_collections, monkeypatch):
+    """alpha=0.0 → all returned chunks from internal_docs; market_data not queried."""
+    internal_col, market_col = chroma_dual_collections
+    import business_generator.retrieval.query as query_mod
+    monkeypatch.setattr(query_mod, "get_or_create_internal_docs_collection", lambda: internal_col)
+    monkeypatch.setattr(query_mod, "get_or_create_market_data_collection", lambda: market_col)
+
+    result = query_mod.query_fused("company strategy", alpha=0.0, k=10)
+
+    assert isinstance(result, FusedResult)
+    assert len(result.chunks) > 0
+    assert all(c.source_collection == "internal_docs" for c in result.chunks), (
+        f"Expected all internal_docs but got: {[c.source_collection for c in result.chunks]}"
+    )
+    assert result.market_chunks_count == 0
+    assert result.alpha_used == 0.0
+    assert result.warnings == []  # no fallback triggered — alpha was already 0.0
+
+
+@pytest.mark.integration
+def test_integration_alpha_one_exclusive_market(chroma_dual_collections, monkeypatch):
+    """alpha=1.0 → all returned chunks from market_data; internal_docs not queried."""
+    internal_col, market_col = chroma_dual_collections
+    import business_generator.retrieval.query as query_mod
+    monkeypatch.setattr(query_mod, "get_or_create_internal_docs_collection", lambda: internal_col)
+    monkeypatch.setattr(query_mod, "get_or_create_market_data_collection", lambda: market_col)
+
+    result = query_mod.query_fused("market growth trends", alpha=1.0, k=10)
+
+    assert isinstance(result, FusedResult)
+    assert len(result.chunks) > 0
+    assert all(c.source_collection == "market_data" for c in result.chunks), (
+        f"Expected all market_data but got: {[c.source_collection for c in result.chunks]}"
+    )
+    assert result.internal_chunks_count == 0
+    assert result.alpha_used == 1.0
+    assert result.warnings == []
+
+
+@pytest.mark.integration
+def test_integration_alpha_70_proportional_distribution(chroma_dual_collections, monkeypatch):
+    """alpha=0.7 → chunk distribution reflects alpha; len(chunks) <= k; no warnings."""
+    internal_col, market_col = chroma_dual_collections
+    import business_generator.retrieval.query as query_mod
+    monkeypatch.setattr(query_mod, "get_or_create_internal_docs_collection", lambda: internal_col)
+    monkeypatch.setattr(query_mod, "get_or_create_market_data_collection", lambda: market_col)
+
+    result = query_mod.query_fused("business revenue growth", alpha=0.7, k=10)
+
+    assert isinstance(result, FusedResult)
+    assert len(result.chunks) <= 10, f"Expected <= 10 chunks but got {len(result.chunks)}"
+    # Both collections contribute (fixture has 3 chunks each; alpha=0.7 requests ceil(7) market + ceil(3) internal)
+    # With only 3 per collection, actual counts are bounded by available chunks
+    assert result.market_chunks_count >= 1, "Expected at least 1 market chunk at alpha=0.7"
+    assert result.internal_chunks_count >= 1, "Expected at least 1 internal chunk at alpha=0.7"
+    assert result.warnings == []
+    # Verify sorted order
+    scores = [c.fused_score for c in result.chunks]
+    assert scores == sorted(scores, reverse=True), "Chunks must be sorted descending by fused_score"
+    # Print source distribution for human-verify checkpoint
+    print(f"\n  alpha=0.7 result: market={result.market_chunks_count}, internal={result.internal_chunks_count}, total={len(result.chunks)}")
+    for chunk in result.chunks:
+        print(f"    [{chunk.source_collection}] score={chunk.fused_score:.4f} | {chunk.text[:60]}...")
