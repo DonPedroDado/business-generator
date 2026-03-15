@@ -1,16 +1,17 @@
-"""Unit tests for business_generator.retrieval — score fusion (Plan 01).
+"""Unit tests for business_generator.retrieval — score fusion (Plan 01) and query orchestration (Plan 02).
 
 Plan 01 tests:  test_fuse_scores_formula, test_fuse_scores_sorted,
                 test_fuse_scores_trim_to_k, test_fuse_scores_alpha_zero_source,
                 test_fuse_scores_alpha_one_source, test_fuse_scores_negative_scores_sort
 
-Plan 02 tests (skipped here):
-                test_alpha_zero_returns_only_internal, test_alpha_one_returns_only_market,
+Plan 02 tests:  test_alpha_zero_returns_only_internal, test_alpha_one_returns_only_market,
                 test_alpha_70_proportional_split, test_get_collection_status,
                 test_empty_market_fallback, test_both_empty_raises
 """
 
+import uuid
 import pytest
+import chromadb
 from business_generator.retrieval import fuse_scores, FusedChunk, FusedResult, RetrievalError
 
 
@@ -181,41 +182,117 @@ def test_fuse_scores_negative_scores_sort():
 
 
 # ---------------------------------------------------------------------------
-# Plan 02 tests — SKIPPED in this plan
+# Plan 02 tests — query_fused() + get_collection_status() with monkeypatching
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.skip(reason="plan 02")
-def test_alpha_zero_returns_only_internal():
-    """Alpha=0.0 with real ChromaDB collections returns only internal chunks (plan 02)."""
-    pass
+def test_alpha_zero_returns_only_internal(chroma_dual_collections, monkeypatch):
+    """Alpha=0.0 with real ChromaDB collections returns only internal chunks."""
+    internal_col, market_col = chroma_dual_collections
+    import business_generator.retrieval.query as query_mod
+    monkeypatch.setattr(query_mod, "get_or_create_internal_docs_collection", lambda: internal_col)
+    monkeypatch.setattr(query_mod, "get_or_create_market_data_collection", lambda: market_col)
+
+    result = query_mod.query_fused("company revenue", alpha=0.0, k=10)
+
+    assert all(c.source_collection == "internal_docs" for c in result.chunks), (
+        f"Expected all 'internal_docs' but got: {[c.source_collection for c in result.chunks]}"
+    )
+    assert result.market_chunks_count == 0
+    assert len(result.chunks) > 0
 
 
-@pytest.mark.skip(reason="plan 02")
-def test_alpha_one_returns_only_market():
-    """Alpha=1.0 with real ChromaDB collections returns only market chunks (plan 02)."""
-    pass
+def test_alpha_one_returns_only_market(chroma_dual_collections, monkeypatch):
+    """Alpha=1.0 with real ChromaDB collections returns only market chunks."""
+    internal_col, market_col = chroma_dual_collections
+    import business_generator.retrieval.query as query_mod
+    monkeypatch.setattr(query_mod, "get_or_create_internal_docs_collection", lambda: internal_col)
+    monkeypatch.setattr(query_mod, "get_or_create_market_data_collection", lambda: market_col)
+
+    result = query_mod.query_fused("SaaS growth trends", alpha=1.0, k=10)
+
+    assert all(c.source_collection == "market_data" for c in result.chunks), (
+        f"Expected all 'market_data' but got: {[c.source_collection for c in result.chunks]}"
+    )
+    assert result.internal_chunks_count == 0
+    assert len(result.chunks) > 0
 
 
-@pytest.mark.skip(reason="plan 02")
-def test_alpha_70_proportional_split():
-    """Alpha=0.7 with real ChromaDB collections yields approximately 70/30 split (plan 02)."""
-    pass
+def test_alpha_70_proportional_split(chroma_dual_collections, monkeypatch):
+    """Alpha=0.7 with 3+3 fixture docs: result length bounded by available chunks; market >= 1."""
+    internal_col, market_col = chroma_dual_collections
+    import business_generator.retrieval.query as query_mod
+    monkeypatch.setattr(query_mod, "get_or_create_internal_docs_collection", lambda: internal_col)
+    monkeypatch.setattr(query_mod, "get_or_create_market_data_collection", lambda: market_col)
+
+    result = query_mod.query_fused("market growth", alpha=0.7, k=10)
+
+    # fixture has 3 docs per collection; total available is 6 but k=10; result bounded by docs
+    assert len(result.chunks) <= 10
+    assert len(result.chunks) > 0
+    # with alpha=0.7 we expect market chunks to be present
+    assert result.market_chunks_count >= 1, (
+        f"Expected at least 1 market chunk but got market_chunks_count={result.market_chunks_count}"
+    )
+    assert len(result.warnings) == 0
 
 
-@pytest.mark.skip(reason="plan 02")
-def test_get_collection_status():
-    """get_collection_status() returns correct doc and chunk counts (plan 02)."""
-    pass
+def test_get_collection_status(chroma_dual_collections, monkeypatch):
+    """get_collection_status() returns dict with both count keys as ints."""
+    internal_col, market_col = chroma_dual_collections
+    import business_generator.retrieval.query as query_mod
+    monkeypatch.setattr(query_mod, "get_or_create_internal_docs_collection", lambda: internal_col)
+    monkeypatch.setattr(query_mod, "get_or_create_market_data_collection", lambda: market_col)
+
+    status = query_mod.get_collection_status()
+
+    assert "internal_docs_count" in status, "Missing 'internal_docs_count' key"
+    assert "market_data_count" in status, "Missing 'market_data_count' key"
+    assert isinstance(status["internal_docs_count"], int), "internal_docs_count must be int"
+    assert isinstance(status["market_data_count"], int), "market_data_count must be int"
+    # fixture has 3 docs each
+    assert status["internal_docs_count"] == 3
+    assert status["market_data_count"] == 3
 
 
-@pytest.mark.skip(reason="plan 02")
-def test_empty_market_fallback():
-    """When market collection is empty, query_fused falls back gracefully (plan 02)."""
-    pass
+def test_empty_market_fallback(internal_docs, market_data, monkeypatch):
+    """When market collection is empty, query_fused adjusts alpha to 0.0 with warning."""
+    import business_generator.retrieval.query as query_mod
+    # Populate internal_docs with 3 chunks; market_data fixture is empty
+    internal_docs.add(
+        ids=["int::chunk::0", "int::chunk::1", "int::chunk::2"],
+        documents=[
+            "Acme Corp annual revenue grew 15% in 2025.",
+            "Product Suite market penetration reached 30% in SMB segment.",
+            "Strategic priority: expand into APAC region by Q3 2026.",
+        ],
+        metadatas=[
+            {"source_url": "annual_report.pdf"},
+            {"source_url": "product_brief.docx"},
+            {"source_url": "strategy_deck.pdf"},
+        ],
+    )
+    monkeypatch.setattr(query_mod, "get_or_create_internal_docs_collection", lambda: internal_docs)
+    monkeypatch.setattr(query_mod, "get_or_create_market_data_collection", lambda: market_data)
+
+    result = query_mod.query_fused("company revenue", alpha=0.7, k=10)
+
+    assert len(result.warnings) > 0, "Expected warning for empty market_data collection"
+    assert any("market_data collection is empty" in w for w in result.warnings), (
+        f"Expected 'market_data collection is empty' in warnings but got: {result.warnings}"
+    )
+    assert result.alpha_used == 0.0, f"Expected alpha_used=0.0 but got {result.alpha_used}"
+    assert all(c.source_collection == "internal_docs" for c in result.chunks), (
+        f"Expected all internal_docs chunks but got: {[c.source_collection for c in result.chunks]}"
+    )
 
 
-@pytest.mark.skip(reason="plan 02")
-def test_both_empty_raises():
-    """When both collections are empty, query_fused raises RetrievalError (plan 02)."""
-    pass
+def test_both_empty_raises(internal_docs, market_data, monkeypatch):
+    """When both collections are empty, query_fused raises RetrievalError."""
+    import business_generator.retrieval.query as query_mod
+    # Both fixtures are empty — no documents added
+    monkeypatch.setattr(query_mod, "get_or_create_internal_docs_collection", lambda: internal_docs)
+    monkeypatch.setattr(query_mod, "get_or_create_market_data_collection", lambda: market_data)
+
+    with pytest.raises(RetrievalError):
+        query_mod.query_fused("anything", alpha=0.5, k=10)
