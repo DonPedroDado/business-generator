@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-03-15T11:54:29.484Z"
+stopped_at: Completed 02-03-PLAN.md
+last_updated: "2026-03-15T11:55:34.957Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
   percent: 15
 ---
 
@@ -53,6 +53,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 01 P04 | 8 | 1 tasks | 2 files |
 | Phase 01-document-ingestion P02 | 2 | 1 tasks | 3 files |
 | Phase 02-company-identity-pin P02 | 2 | 2 tasks | 2 files |
+| Phase 02 P03 | 3 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,9 @@ Recent decisions affecting current work:
 - [Phase 02-02]: Revert-as-insert pattern: revert_to_version() inserts a new approved row copying old data_json — history is append-only, nothing is mutated
 - [Phase 02-02]: get_connection() accepts explicit db_path for test isolation — when db_path is passed, always opens a fresh connection (no singleton caching)
 - [Phase 02-02]: Approved-only pruning: _prune_old_versions only counts and deletes rows with status='approved'; draft rows are never pruned
+- [Phase 02-03]: inject_identity() raises RuntimeError (not returns None) when no approved identity — callers should never silently proceed without identity context
+- [Phase 02-03]: manager.py is a thin facade with no business logic — keeps generator and store independently testable while giving downstream phases a stable import surface
+- [Phase 02-03]: inject_identity() always returns a new list ([identity_msg] + messages) — never mutates the caller's messages list
 
 ### Pending Todos
 
@@ -98,6 +102,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T11:54:29.477Z
-Stopped at: Completed 02-02-PLAN.md
+Last session: 2026-03-15T11:55:29.153Z
+Stopped at: Completed 02-03-PLAN.md
 Resume file: None

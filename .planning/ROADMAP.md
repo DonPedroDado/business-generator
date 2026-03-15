@@ -13,7 +13,7 @@ Build a local-first market intelligence tool in eight focused phases. Phases 1-3
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Document Ingestion** - Upload and index internal business documents with validated chunking quality
-- [ ] **Phase 2: Company Identity Pin** - Auto-generate, review, persist, and inject the company identity summary
+- [x] **Phase 2: Company Identity Pin** - Auto-generate, review, persist, and inject the company identity summary (completed 2026-03-15)
 - [ ] **Phase 3: LLM Configuration + SDK API Contract** - Wire provider-agnostic LLM support and design the public SDK contract before implementation
 - [ ] **Phase 4: Market Data Fetchers** - Async multi-source market signal ingestion with rate limiting and graceful degradation
 - [ ] **Phase 5: Blend Ratio + Score Fusion** - Retrieval-time alpha-weighted score fusion wiring both data pools into the query orchestrator
@@ -180,7 +180,7 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Document Ingestion | 5/5 | Complete | 2026-03-14 |
-| 2. Company Identity Pin | 1/3 | In Progress|  |
+| 2. Company Identity Pin | 3/3 | Complete   | 2026-03-15 |
 | 3. LLM Configuration + SDK API Contract | 0/3 | Not started | - |
 | 4. Market Data Fetchers | 0/6 | Not started | - |
 | 5. Blend Ratio + Score Fusion | 0/3 | Not started | - |
