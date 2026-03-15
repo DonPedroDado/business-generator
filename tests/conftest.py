@@ -125,3 +125,98 @@ def populated_chroma():
         client.reset()
     except Exception:
         pass
+
+
+# ---------------------------------------------------------------------------
+# Phase 4: Market data fetcher fixtures
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def mock_newsapi_client():
+    """MagicMock for NewsApiClient — returns a single article."""
+    mock = MagicMock()
+    mock.get_everything.return_value = {
+        "articles": [
+            {
+                "title": "Test Article",
+                "description": "Test article description for market research.",
+                "url": "https://example.com/news/1",
+                "publishedAt": "2026-03-15T00:00:00Z",
+            }
+        ],
+        "totalResults": 1,
+    }
+    return mock
+
+
+@pytest.fixture
+def mock_reddit_instance():
+    """AsyncMock for asyncpraw.Reddit — simulates a subreddit post search.
+
+    Usage in tests:
+        async with mock_reddit_instance as reddit:
+            subreddit = await reddit.subreddit("investing")
+            ...
+    """
+    from unittest.mock import AsyncMock
+
+    post = MagicMock()
+    post.title = "Test Reddit Post"
+    post.selftext = "Test post content about market trends."
+    post.score = 10
+    post.url = "https://reddit.com/r/test/1"
+
+    # asyncpraw subreddit.search is an async generator
+    async def mock_search(*args, **kwargs):
+        yield post
+
+    mock_subreddit = AsyncMock()
+    mock_subreddit.search = mock_search
+
+    mock = AsyncMock()
+    mock.subreddit = AsyncMock(return_value=mock_subreddit)
+    return mock
+
+
+@pytest.fixture
+def sample_rss_xml():
+    """RSS/Atom feed XML string with 2 entries for feedparser testing."""
+    return """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Test Market Feed</title>
+    <link>https://example.com/feed</link>
+    <description>Market news for testing</description>
+    <item>
+      <title>Market Expansion Opportunities in ASEAN</title>
+      <link>https://example.com/asean-expansion</link>
+      <description>Analysis of Southeast Asian market opportunities for 2026.</description>
+      <pubDate>Sun, 15 Mar 2026 10:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Regional Economic Outlook Q1 2026</title>
+      <link>https://example.com/q1-outlook</link>
+      <description>GDP growth forecasts for emerging markets in Q1 2026.</description>
+      <pubDate>Sat, 14 Mar 2026 08:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>
+"""
+
+
+@pytest.fixture
+def mock_edgar_company():
+    """MagicMock for edgar.Company — returns a simple annual report text."""
+    filing_obj = MagicMock()
+    filing_obj.text = "Annual report content for testing. Revenue grew 15% year over year."
+
+    filing = MagicMock()
+    filing.obj = lambda: filing_obj
+
+    filings_result = MagicMock()
+    filings_result.latest = MagicMock(return_value=[filing])
+
+    mock_company = MagicMock()
+    mock_company.get_filings = MagicMock(return_value=filings_result)
+    return mock_company

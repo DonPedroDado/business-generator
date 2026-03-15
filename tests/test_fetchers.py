@@ -15,6 +15,17 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+def _make_llm_response(content: str) -> MagicMock:
+    """Build a MagicMock that mimics a litellm completion response."""
+    mock = MagicMock()
+    mock.choices[0].message.content = content
+    return mock
+
 
 # ---------------------------------------------------------------------------
 # Task 1: FetchStatus enum
@@ -214,3 +225,195 @@ async def test_fetch_all_all_failed_raises():
 
     with pytest.raises(RuntimeError, match="All sources failed"):
         await fetch_all("test query", [AlwaysFails()])
+
+
+# ---------------------------------------------------------------------------
+# Task 2: keyword_extractor unit tests
+# ---------------------------------------------------------------------------
+
+
+_VALID_LLM_CONFIG = {
+    "provider": "openai",
+    "model": "gpt-4o",
+    "api_key": "sk-test",
+}
+
+
+def test_keyword_extraction_returns_list():
+    """extract_keywords returns a list of strings from LLM JSON array."""
+    from business_generator.fetchers.keyword_extractor import extract_keywords
+
+    mock_response = _make_llm_response(
+        '["Southeast Asia markets", "emerging economy", "ASEAN growth"]'
+    )
+    with patch("business_generator.fetchers.keyword_extractor.load_llm_config", return_value=_VALID_LLM_CONFIG), \
+         patch("business_generator.fetchers.keyword_extractor.validate_llm_config"), \
+         patch("litellm.completion", return_value=mock_response):
+        result = extract_keywords("Should we expand into Southeast Asia?")
+
+    assert isinstance(result, list)
+    assert len(result) == 3
+    assert all(isinstance(kw, str) for kw in result)
+    assert "Southeast Asia markets" in result
+
+
+def test_keyword_extraction_respects_max():
+    """extract_keywords respects max_keywords limit."""
+    from business_generator.fetchers.keyword_extractor import extract_keywords
+
+    mock_response = _make_llm_response(
+        '["term1", "term2", "term3", "term4", "term5"]'
+    )
+    with patch("business_generator.fetchers.keyword_extractor.load_llm_config", return_value=_VALID_LLM_CONFIG), \
+         patch("business_generator.fetchers.keyword_extractor.validate_llm_config"), \
+         patch("litellm.completion", return_value=mock_response):
+        result = extract_keywords("Some question", max_keywords=2)
+
+    assert len(result) <= 2
+
+
+def test_ticker_extraction_returns_list():
+    """extract_tickers returns list of uppercase ticker strings."""
+    from business_generator.fetchers.keyword_extractor import extract_tickers
+
+    mock_response = _make_llm_response('["AAPL", "MSFT"]')
+    with patch("business_generator.fetchers.keyword_extractor.load_llm_config", return_value=_VALID_LLM_CONFIG), \
+         patch("business_generator.fetchers.keyword_extractor.validate_llm_config"), \
+         patch("litellm.completion", return_value=mock_response):
+        result = extract_tickers("Comparing Apple and Microsoft in cloud")
+
+    assert result == ["AAPL", "MSFT"]
+
+
+def test_ticker_extraction_empty_list():
+    """extract_tickers returns empty list when LLM returns empty JSON array."""
+    from business_generator.fetchers.keyword_extractor import extract_tickers
+
+    mock_response = _make_llm_response("[]")
+    with patch("business_generator.fetchers.keyword_extractor.load_llm_config", return_value=_VALID_LLM_CONFIG), \
+         patch("business_generator.fetchers.keyword_extractor.validate_llm_config"), \
+         patch("litellm.completion", return_value=mock_response):
+        result = extract_tickers("A question with no relevant public companies")
+
+    assert result == []
+
+
+def test_keyword_extraction_raises_config_error_on_bad_config(tmp_path, monkeypatch):
+    """extract_keywords raises ConfigError when LLM config is invalid."""
+    import os
+    from business_generator.config_loader import ConfigError
+    from business_generator.fetchers.keyword_extractor import extract_keywords
+
+    # Point to a non-existent config file and clear env vars
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    # Patch CONFIG_PATH to a path with no config file
+    import business_generator.fetchers.keyword_extractor as ke
+    monkeypatch.setattr(ke, "_CONFIG_PATH", tmp_path / "no_config.json")
+
+    with pytest.raises(ConfigError):
+        extract_keywords("test question")
+
+
+# ---------------------------------------------------------------------------
+# Task 2: Wave 0 stubs for SIGNAL-01..06 — marked xfail (filled in by 04-02..05)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.xfail(reason="implemented in plan 04-02", strict=False)
+def test_news_fetcher():
+    from business_generator.fetchers.news import NewsFetcher
+    from business_generator.fetchers import FetchResult
+
+    fetcher = NewsFetcher(api_key="test")
+    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    assert isinstance(result, FetchResult)
+
+
+@pytest.mark.xfail(reason="implemented in plan 04-02", strict=False)
+def test_rss_fetcher():
+    from business_generator.fetchers.rss import RSSFetcher
+    from business_generator.fetchers import FetchResult
+
+    fetcher = RSSFetcher(feed_urls=["https://example.com/feed"])
+    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    assert isinstance(result, FetchResult)
+
+
+@pytest.mark.xfail(reason="implemented in plan 04-03", strict=False)
+def test_stock_fetcher():
+    from business_generator.fetchers.stock import StockFetcher
+    from business_generator.fetchers import FetchResult
+
+    fetcher = StockFetcher(tickers=["AAPL"])
+    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    assert isinstance(result, FetchResult)
+
+
+@pytest.mark.xfail(reason="implemented in plan 04-03", strict=False)
+def test_edgar_fetcher():
+    from business_generator.fetchers.edgar import EdgarFetcher
+    from business_generator.fetchers import FetchResult
+
+    fetcher = EdgarFetcher(tickers=["AAPL"])
+    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    assert isinstance(result, FetchResult)
+
+
+@pytest.mark.xfail(reason="implemented in plan 04-04", strict=False)
+def test_reddit_fetcher():
+    from business_generator.fetchers.reddit import RedditFetcher
+    from business_generator.fetchers import FetchResult
+
+    fetcher = RedditFetcher(client_id="test", client_secret="test", user_agent="test")
+    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    assert isinstance(result, FetchResult)
+
+
+@pytest.mark.xfail(reason="implemented in plan 04-05", strict=False)
+def test_trends_fetcher_degradation():
+    from business_generator.fetchers.trends import TrendsFetcher
+    from business_generator.fetchers import FetchResult, FetchStatus
+
+    fetcher = TrendsFetcher()
+    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    assert isinstance(result, FetchResult)
+    # Graceful degradation: if trends fails, should return FAILED not raise
+    assert result.status in (FetchStatus.SUCCESS, FetchStatus.FAILED)
+
+
+# ---------------------------------------------------------------------------
+# Task 2: Integration test stubs — marked integration + xfail
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.integration
+@pytest.mark.xfail(strict=False, reason="requires live NEWS_API_KEY")
+def test_news_integration():
+    """Real NewsAPI call — requires NEWS_API_KEY env var."""
+    import os
+    from business_generator.fetchers.news import NewsFetcher
+    from business_generator.fetchers import FetchResult, FetchStatus
+
+    api_key = os.environ.get("NEWS_API_KEY", "")
+    if not api_key:
+        pytest.skip("NEWS_API_KEY not set")
+
+    fetcher = NewsFetcher(api_key=api_key)
+    result = asyncio.get_event_loop().run_until_complete(
+        fetcher.fetch("Southeast Asia market expansion")
+    )
+    assert isinstance(result, FetchResult)
+    assert result.status == FetchStatus.SUCCESS
+    assert result.items_fetched > 0
+
+
+@pytest.mark.integration
+@pytest.mark.xfail(strict=False, reason="requires local ChromaDB")
+def test_ingestion_integration():
+    """Market data ingested into market_data ChromaDB collection."""
+    from business_generator.fetchers import FetchResult, FetchStatus
+
+    # Stub: actual implementation in plan 04-06
+    assert True
