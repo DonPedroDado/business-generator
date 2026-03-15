@@ -206,7 +206,7 @@ def sample_rss_xml():
 
 
 @pytest.fixture
-def mock_edgar_company():
+def mock_edgar_company():  # noqa: this is the original fixture, unchanged
     """MagicMock for edgar.Company — returns a simple annual report text."""
     filing_obj = MagicMock()
     filing_obj.text = "Annual report content for testing. Revenue grew 15% year over year."
@@ -220,3 +220,58 @@ def mock_edgar_company():
     mock_company = MagicMock()
     mock_company.get_filings = MagicMock(return_value=filings_result)
     return mock_company
+
+
+# ---------------------------------------------------------------------------
+# Phase 5: Score fusion fixtures
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def market_data(tmp_chroma_client):
+    """Empty market_data collection for each test, using a unique name for isolation."""
+    unique_name = f"market_data_{uuid.uuid4().hex}"
+    return tmp_chroma_client.get_or_create_collection(
+        name=unique_name,
+        metadata={"hnsw:space": "cosine"},
+    )
+
+
+@pytest.fixture
+def chroma_dual_collections(tmp_chroma_client):
+    """Returns (internal_col, market_col) both pre-populated with 3 chunks each."""
+    internal_col = tmp_chroma_client.get_or_create_collection(
+        name=f"internal_docs_{uuid.uuid4().hex}",
+        metadata={"hnsw:space": "cosine"},
+    )
+    market_col = tmp_chroma_client.get_or_create_collection(
+        name=f"market_data_{uuid.uuid4().hex}",
+        metadata={"hnsw:space": "cosine"},
+    )
+    internal_col.add(
+        ids=["int::chunk::0", "int::chunk::1", "int::chunk::2"],
+        documents=[
+            "Acme Corp annual revenue grew 15% in 2025.",
+            "Product Suite market penetration reached 30% in SMB segment.",
+            "Strategic priority: expand into APAC region by Q3 2026.",
+        ],
+        metadatas=[
+            {"source_url": "annual_report.pdf", "doc_id": "int::0"},
+            {"source_url": "product_brief.docx", "doc_id": "int::1"},
+            {"source_url": "strategy_deck.pdf", "doc_id": "int::2"},
+        ],
+    )
+    market_col.add(
+        ids=["news::0::chunk::0", "news::0::chunk::1", "news::0::chunk::2"],
+        documents=[
+            "Tech sector growth accelerates with AI adoption across SMBs.",
+            "Market analysts predict 20% SaaS growth in 2026.",
+            "Enterprise software spending to reach $1T by 2027.",
+        ],
+        metadatas=[
+            {"source": "news", "source_url": "https://example.com/1"},
+            {"source": "news", "source_url": "https://example.com/2"},
+            {"source": "news", "source_url": "https://example.com/3"},
+        ],
+    )
+    return internal_col, market_col
