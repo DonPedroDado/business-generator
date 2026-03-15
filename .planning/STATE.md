@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 2 context gathered
-last_updated: "2026-03-15T08:32:52.853Z"
-last_activity: "2026-03-14 — Phase 1 complete: all 5 plans delivered, INGEST-01 through INGEST-05 satisfied"
+status: in_progress
+stopped_at: "Completed 02-01-PLAN.md"
+last_updated: "2026-03-15T11:49:31Z"
+last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
   completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
-  percent: 13
+  total_plans: 6
+  completed_plans: 6
+  percent: 15
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-14)
 
 **Core value:** Every analysis is anchored to a company identity summary so the LLM never loses track of who the company is — regardless of blend ratio setting.
-**Current focus:** Phase 1 — Document Ingestion
+**Current focus:** Phase 2 — Company Identity Pin
 
 ## Current Position
 
-Phase: 1 of 8 (Document Ingestion) — COMPLETE
-Plan: 5 of 5 in current phase (all plans complete)
-Status: Phase 1 complete — ready for Phase 2
-Last activity: 2026-03-14 — Phase 1 complete: all 5 plans delivered, INGEST-01 through INGEST-05 satisfied
+Phase: 2 of 8 (Company Identity Pin) — IN PROGRESS
+Plan: 1 of 3 in current phase (plan 1 complete)
+Status: Phase 2 plan 1 complete — ready for plan 2 (identity store + approval)
+Last activity: 2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)
 
-Progress: [█░░░░░░░░░] 13%
+Progress: [██░░░░░░░░] 15%
 
 ## Performance Metrics
 
@@ -59,6 +59,11 @@ Progress: [█░░░░░░░░░] 13%
 
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
+
+- [02-01]: generate_identity() is stateless — no SQLite writes; persistence handled by identity/store.py in plan 02-02
+- [02-01]: Ollama api_key defaults to 'ollama' string — LiteLLM requires non-None api_key even for local providers
+- [02-01]: json.JSONDecodeError and pydantic.ValidationError both map to VALIDATION_ERROR; all other exceptions map to LLM_ERROR
+- [02-01]: collection.get(limit=50) uses insertion-order chunk sampling — deterministic; spread sampling deferred
 
 - [Roadmap]: Phase ordering is load-bearing — BLEND-02 (score fusion) requires both retrieval paths (Phases 1 and 4) before merging at Phase 5
 - [Roadmap]: IDENTITY-03 (identity pin injection) established in Phase 2 before any prompt templates written in Phase 6

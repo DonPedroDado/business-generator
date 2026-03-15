@@ -180,7 +180,7 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Document Ingestion | 5/5 | Complete | 2026-03-14 |
-| 2. Company Identity Pin | 0/3 | Not started | - |
+| 2. Company Identity Pin | 1/3 | In Progress|  |
 | 3. LLM Configuration + SDK API Contract | 0/3 | Not started | - |
 | 4. Market Data Fetchers | 0/6 | Not started | - |
 | 5. Blend Ratio + Score Fusion | 0/3 | Not started | - |

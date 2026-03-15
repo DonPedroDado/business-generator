@@ -29,7 +29,7 @@
 
 ### Company Identity
 
-- [ ] **IDENTITY-01**: Tool auto-generates a company identity summary from uploaded internal documents after ingestion
+- [x] **IDENTITY-01**: Tool auto-generates a company identity summary from uploaded internal documents after ingestion
 - [ ] **IDENTITY-02**: User can review and edit the auto-generated company identity summary before it is pinned
 - [ ] **IDENTITY-03**: Company identity summary is injected as an immutable prefix in every LLM prompt, regardless of blend ratio setting
 
@@ -102,7 +102,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INGEST-03 | Phase 1 | Complete |
 | INGEST-04 | Phase 1 | Complete |
 | INGEST-05 | Phase 1 | Complete |
-| IDENTITY-01 | Phase 2 | Pending |
+| IDENTITY-01 | Phase 2 | Complete |
 | IDENTITY-02 | Phase 2 | Pending |
 | IDENTITY-03 | Phase 2 | Pending |
 | CONFIG-01 | Phase 3 | Pending |
