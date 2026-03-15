@@ -123,14 +123,14 @@ Plans:
   3. Report includes Plotly charts for quantitative market signal data (price trends, sentiment over time, etc.)
   4. Every citation is programmatically verified to appear in the retrieved context — uncited outputs and phantom citations are rejected
   5. A collapsible source panel shows retrieved chunks so users can self-verify any claim
-**Plans**: 6 plans
+**Plans**: 5 plans
 
 Plans:
-- [ ] 06-01: Structured report schema — Pydantic result object with narrative sections, citations, chart data, source metadata
-- [ ] 06-02: LLM prompt template — contradiction-surfacing prompt, source-attribution instruction, internal vs. external source labeling
-- [ ] 06-03: Citation grounding verifier — programmatic check that every cited chunk appears in retrieved context; rejection path for phantom citations
-- [ ] 06-04: Chart generation — Plotly 5.x charts for price trends, sentiment over time, other quantitative signals; embedded in report object
-- [ ] 06-05: Markdown export — report serialization to Markdown with inline source links and chart descriptions
+- [ ] 06-01-PLAN.md — Report schema + Wave 0 test stubs: add AnalysisResult.warnings field, create report package skeleton with ReportError, all 5 test stub files
+- [ ] 06-02-PLAN.md — Prompt builder + section parser: build_report_messages (numbered chunks, labels, contradiction instruction), parse_sections, build_source_refs
+- [ ] 06-03-PLAN.md — Citation grounding verifier: extract_citation_indices, verify_citations, call_with_citation_retry with 2-retry hard-reject
+- [ ] 06-04-PLAN.md — Chart extractor + plotly dep: extract_charts for stock/sentiment/trends/EDGAR, ChartSpec.data = fig.to_dict()
+- [ ] 06-05-PLAN.md — Markdown export + generate_report facade: to_markdown serializer, generate_report() wiring all submodules, human verify checkpoint
 
 ### Phase 7: Web Dashboard
 **Goal**: All functionality is accessible via a Streamlit dashboard with progress feedback, inline identity editing, and persistent analysis history
