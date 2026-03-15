@@ -534,14 +534,53 @@ async def test_stock_fetcher_all_fail():
     assert result.items_fetched == 0
 
 
-@pytest.mark.xfail(reason="implemented in plan 04-03", strict=False)
-def test_edgar_fetcher():
+@pytest.mark.asyncio
+async def test_edgar_fetcher(mock_edgar_company):
+    """EdgarFetcher returns SUCCESS with items_fetched>=1 when Company returns filings."""
     from business_generator.fetchers.edgar import EdgarFetcher
-    from business_generator.fetchers import FetchResult
+    from business_generator.fetchers import FetchResult, FetchStatus
 
-    fetcher = EdgarFetcher(tickers=["AAPL"])
-    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    with patch("business_generator.fetchers.edgar.set_identity"), \
+         patch("business_generator.fetchers.edgar.Company", return_value=mock_edgar_company):
+        fetcher = EdgarFetcher(tickers=["AAPL"], edgar_identity="Test test@example.com")
+        result = await fetcher.fetch("test query")
+
     assert isinstance(result, FetchResult)
+    assert result.status == FetchStatus.SUCCESS
+    assert result.items_fetched >= 1
+    assert result.metadatas[0]["source"] == "edgar"
+    assert result.metadatas[0]["ticker"] == "AAPL"
+    # No None values in metadata
+    for v in result.metadatas[0].values():
+        assert v is not None
+
+
+@pytest.mark.asyncio
+async def test_edgar_fetcher_no_identity(monkeypatch):
+    """EdgarFetcher with no edgar_identity and no env var returns SKIPPED."""
+    from business_generator.fetchers.edgar import EdgarFetcher
+    from business_generator.fetchers import FetchStatus
+
+    monkeypatch.delenv("EDGAR_IDENTITY", raising=False)
+    fetcher = EdgarFetcher(tickers=["AAPL"], edgar_identity=None)
+    result = await fetcher.fetch("test query")
+
+    assert result.status == FetchStatus.SKIPPED
+    assert result.error == "EDGAR_IDENTITY not configured"
+
+
+@pytest.mark.asyncio
+async def test_edgar_fetcher_no_tickers():
+    """EdgarFetcher with no tickers returns SKIPPED."""
+    from business_generator.fetchers.edgar import EdgarFetcher
+    from business_generator.fetchers import FetchStatus
+
+    with patch("business_generator.fetchers.edgar.set_identity"):
+        fetcher = EdgarFetcher(tickers=[], edgar_identity="Test test@test.com")
+        result = await fetcher.fetch("test query")
+
+    assert result.status == FetchStatus.SKIPPED
+    assert result.error == "No tickers configured"
 
 
 @pytest.mark.xfail(reason="implemented in plan 04-04", strict=False)
