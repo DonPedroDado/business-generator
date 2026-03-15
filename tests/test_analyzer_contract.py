@@ -20,11 +20,12 @@ from business_generator.config_loader import ConfigError
 
 
 def test_analysis_result_fields():
-    """AnalysisResult has narrative (str), sources (list), charts_data (list)."""
+    """AnalysisResult has narrative (str), sources (list), charts_data (list), warnings (list)."""
     result = AnalysisResult(narrative="summary text")
     assert result.narrative == "summary text"
     assert isinstance(result.sources, list)
     assert isinstance(result.charts_data, list)
+    assert isinstance(result.warnings, list)
 
 
 def test_source_ref_fields():

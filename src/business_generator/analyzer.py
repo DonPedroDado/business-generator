@@ -51,11 +51,13 @@ class AnalysisResult:
         narrative:    Plain-text analysis answering the user's question.
         sources:      List of source attributions used in the narrative.
         charts_data:  List of chart specifications for the report renderer.
+        warnings:     Passthrough warnings from FusedResult (e.g., collection empty, alpha adjusted).
     """
 
     narrative: str
     sources: list[SourceRef] = field(default_factory=list)
     charts_data: list[ChartSpec] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
