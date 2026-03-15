@@ -583,14 +583,70 @@ async def test_edgar_fetcher_no_tickers():
     assert result.error == "No tickers configured"
 
 
-@pytest.mark.xfail(reason="implemented in plan 04-04", strict=False)
-def test_reddit_fetcher():
+@pytest.mark.asyncio
+async def test_reddit_fetcher(mock_reddit_instance):
+    """RedditFetcher returns SUCCESS with 1 post when mock reddit instance is provided."""
     from business_generator.fetchers.reddit import RedditFetcher
-    from business_generator.fetchers import FetchResult
+    from business_generator.fetchers import FetchResult, FetchStatus
 
-    fetcher = RedditFetcher(client_id="test", client_secret="test", user_agent="test")
-    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    fetcher = RedditFetcher(reddit=mock_reddit_instance)
+    result = await fetcher.fetch("Southeast Asia markets")
+
     assert isinstance(result, FetchResult)
+    assert result.status == FetchStatus.SUCCESS
+    assert result.items_fetched == 1
+    assert len(result.documents) == 1
+    # Document format: "title\n\nselftext".strip()
+    assert result.documents[0] == "Test Reddit Post\n\nTest post content about market trends."
+    # Metadata checks
+    assert result.metadatas[0]["source"] == "reddit"
+    assert result.metadatas[0]["source_url"] == "https://reddit.com/r/test/1"
+    assert result.metadatas[0]["title"] == "Test Reddit Post"
+    assert isinstance(result.metadatas[0]["score"], int)
+    assert result.metadatas[0]["score"] == 10
+    # No None values in metadata
+    for v in result.metadatas[0].values():
+        assert v is not None
+
+
+@pytest.mark.asyncio
+async def test_reddit_fetcher_no_client():
+    """RedditFetcher with reddit=None returns SKIPPED."""
+    from business_generator.fetchers.reddit import RedditFetcher
+    from business_generator.fetchers import FetchStatus
+
+    fetcher = RedditFetcher(reddit=None)
+    result = await fetcher.fetch("any query")
+
+    assert result.status == FetchStatus.SKIPPED
+    assert result.error == "Reddit client not configured"
+
+
+@pytest.mark.asyncio
+async def test_reddit_fetcher_exception(mock_reddit_instance):
+    """RedditFetcher returns FAILED when subreddit raises an exception."""
+    from business_generator.fetchers.reddit import RedditFetcher
+    from business_generator.fetchers import FetchStatus
+    from unittest.mock import AsyncMock
+
+    mock_reddit_instance.subreddit = AsyncMock(side_effect=Exception("Reddit API error"))
+    fetcher = RedditFetcher(reddit=mock_reddit_instance)
+    result = await fetcher.fetch("any query")
+
+    assert result.status == FetchStatus.FAILED
+    assert "Reddit API error" in result.error
+
+
+@pytest.mark.asyncio
+async def test_reddit_compound_rate_limit(mock_reddit_instance):
+    """5 sequential RedditFetcher.fetch() calls all return SUCCESS without asyncio errors."""
+    from business_generator.fetchers.reddit import RedditFetcher
+    from business_generator.fetchers import FetchStatus
+
+    fetcher = RedditFetcher(reddit=mock_reddit_instance)
+    for _ in range(5):
+        result = await fetcher.fetch("query")
+        assert result.status == FetchStatus.SUCCESS
 
 
 @pytest.mark.xfail(reason="implemented in plan 04-05", strict=False)
