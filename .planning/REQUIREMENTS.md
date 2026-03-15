@@ -57,10 +57,10 @@
 
 ### LLM Configuration
 
-- [ ] **CONFIG-01**: User can configure OpenAI as the LLM provider (GPT-4o, GPT-4 Turbo, etc.)
-- [ ] **CONFIG-02**: User can configure Anthropic as the LLM provider (Claude models)
-- [ ] **CONFIG-03**: User can configure Mistral as the LLM provider
-- [ ] **CONFIG-04**: User can configure Ollama for fully local/offline LLM inference (no external API calls)
+- [x] **CONFIG-01**: User can configure OpenAI as the LLM provider (GPT-4o, GPT-4 Turbo, etc.)
+- [x] **CONFIG-02**: User can configure Anthropic as the LLM provider (Claude models)
+- [x] **CONFIG-03**: User can configure Mistral as the LLM provider
+- [x] **CONFIG-04**: User can configure Ollama for fully local/offline LLM inference (no external API calls)
 
 ## v2 Requirements
 
@@ -105,10 +105,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | IDENTITY-01 | Phase 2 | Complete |
 | IDENTITY-02 | Phase 2 | Complete |
 | IDENTITY-03 | Phase 2 | Complete |
-| CONFIG-01 | Phase 3 | Pending |
-| CONFIG-02 | Phase 3 | Pending |
-| CONFIG-03 | Phase 3 | Pending |
-| CONFIG-04 | Phase 3 | Pending |
+| CONFIG-01 | Phase 3 | Complete |
+| CONFIG-02 | Phase 3 | Complete |
+| CONFIG-03 | Phase 3 | Complete |
+| CONFIG-04 | Phase 3 | Complete |
 | SDK-03 | Phase 3 | Pending |
 | SIGNAL-01 | Phase 4 | Pending |
 | SIGNAL-02 | Phase 4 | Pending |
