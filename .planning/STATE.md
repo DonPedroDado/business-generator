@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 04-market-data-fetchers/04-05-PLAN.md
-last_updated: "2026-03-15T14:56:41.084Z"
+stopped_at: Completed 04-market-data-fetchers/04-06-PLAN.md
+last_updated: "2026-03-15T15:26:25.844Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 17
-  completed_plans: 16
+  completed_plans: 17
   percent: 15
 ---
 
@@ -62,6 +62,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 04-market-data-fetchers P03 | 3 | 2 tasks | 4 files |
 | Phase 04-market-data-fetchers P04 | 2 | 1 tasks | 3 files |
 | Phase 04-market-data-fetchers P05 | 5 | 1 tasks | 3 files |
+| Phase 04-market-data-fetchers P06 | 30 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -119,6 +120,9 @@ Recent decisions affecting current work:
 - [Phase 04-04]: REDDIT_SUBREDDITS = 'investing+stocks+business+economics+financialindependence' — fixed 5-community string covering core signal domains
 - [Phase 04-05]: TrendsFetcher uses download_google_trends_rss (RSS 0.2s path) — not CSV which requires Selenium browser automation; 20s timeout calibrated for RSS not CSV
 - [Phase 04-05]: trendspyg.download_google_trends_rss called with include_images=False, include_articles=False — query stored in metadata since RSS returns global trending topics not query-filtered results
+- [Phase 04-06]: market_data ChromaDB collection uses hnsw:space=cosine — identical to internal_docs; immutable post-creation; required for Phase 5 score fusion on both collections
+- [Phase 04-06]: Chunk IDs for market_data use format {source}::{doc_index}::chunk::{chunk_index} — distinct from internal_docs sha256-prefixed chunk IDs
+- [Phase 04-06]: build_source_status_table() iterates canonical _ALL_SOURCES list — missing sources auto-fill as skipped; always returns exactly 6 entries
 
 ### Pending Todos
 
@@ -132,6 +136,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T14:56:41.079Z
-Stopped at: Completed 04-market-data-fetchers/04-05-PLAN.md
+Last session: 2026-03-15T15:26:25.838Z
+Stopped at: Completed 04-market-data-fetchers/04-06-PLAN.md
 Resume file: None
