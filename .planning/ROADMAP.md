@@ -184,6 +184,6 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | 3. LLM Configuration + SDK API Contract | 3/3 | Complete   | 2026-03-15 |
 | 4. Market Data Fetchers | 5/6 | In Progress|  |
 | 5. Blend Ratio + Score Fusion | 3/3 | Complete   | 2026-03-15 |
-| 6. Report Generation + Citation Grounding | 2/5 | In Progress|  |
+| 6. Report Generation + Citation Grounding | 3/5 | In Progress|  |
 | 7. Web Dashboard | 0/5 | Not started | - |
 | 8. Python SDK | 0/5 | Not started | - |
