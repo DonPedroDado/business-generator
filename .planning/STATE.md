@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 04-market-data-fetchers/04-03-PLAN.md
-last_updated: "2026-03-15T14:48:02.199Z"
+stopped_at: Completed 04-market-data-fetchers/04-04-PLAN.md
+last_updated: "2026-03-15T14:51:53.526Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 17
-  completed_plans: 14
+  completed_plans: 15
   percent: 15
 ---
 
@@ -60,6 +60,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 04-market-data-fetchers P01 | 7 | 2 tasks | 9 files |
 | Phase 04-market-data-fetchers P02 | 2 | 2 tasks | 4 files |
 | Phase 04-market-data-fetchers P03 | 3 | 2 tasks | 4 files |
+| Phase 04-market-data-fetchers P04 | 2 | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -112,6 +113,9 @@ Recent decisions affecting current work:
 - [Phase 04-03]: StockFetcher uses per-ticker yf.Ticker objects in separate asyncio.to_thread calls — yf.download([list]) is not thread-safe (yfinance#2557)
 - [Phase 04-03]: EdgarFetcher set_identity() called at __init__ once — calling per fetch would be redundant; identity is session-scoped
 - [Phase 04-03]: EdgarFetcher imports Company and set_identity at module level — required for patch() to intercept calls correctly in tests
+- [Phase 04-04]: RedditFetcher uses constructor injection — asyncpraw.Reddit never created inside fetcher, passed from FastAPI lifespan (Phase 7)
+- [Phase 04-04]: No asyncpraw import at module level in reddit.py — pure duck typing isolates Streamlit from asyncpraw event loop conflict
+- [Phase 04-04]: REDDIT_SUBREDDITS = 'investing+stocks+business+economics+financialindependence' — fixed 5-community string covering core signal domains
 
 ### Pending Todos
 
@@ -125,6 +129,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T14:48:02.193Z
-Stopped at: Completed 04-market-data-fetchers/04-03-PLAN.md
+Last session: 2026-03-15T14:51:53.521Z
+Stopped at: Completed 04-market-data-fetchers/04-04-PLAN.md
 Resume file: None
