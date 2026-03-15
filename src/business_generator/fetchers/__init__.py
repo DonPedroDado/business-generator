@@ -12,6 +12,7 @@ from .orchestrator import fetch_all, DEFAULT_TIMEOUTS
 from .reddit import RedditFetcher, REDDIT_SUBREDDITS
 from .rss import RSSFetcher
 from .stock import StockFetcher
+from .trends import TrendsFetcher
 
 __all__ = [
     "BaseFetcher",
@@ -27,4 +28,5 @@ __all__ = [
     "REDDIT_SUBREDDITS",
     "RSSFetcher",
     "StockFetcher",
+    "TrendsFetcher",
 ]

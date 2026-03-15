@@ -649,16 +649,89 @@ async def test_reddit_compound_rate_limit(mock_reddit_instance):
         assert result.status == FetchStatus.SUCCESS
 
 
-@pytest.mark.xfail(reason="implemented in plan 04-05", strict=False)
-def test_trends_fetcher_degradation():
+@pytest.mark.asyncio
+async def test_trends_fetcher_degradation():
+    """TrendsFetcher returns SUCCESS when _fetch_trends_sync returns trend data."""
     from business_generator.fetchers.trends import TrendsFetcher
     from business_generator.fetchers import FetchResult, FetchStatus
 
-    fetcher = TrendsFetcher()
-    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    _trend_data = [
+        (
+            "Google Trends: Southeast Asia markets interest over time: high",
+            {"source": "trends", "source_url": "", "query": "test"},
+        )
+    ]
+
+    with patch("asyncio.to_thread", return_value=_trend_data):
+        fetcher = TrendsFetcher()
+        result = await fetcher.fetch("test")
+
     assert isinstance(result, FetchResult)
-    # Graceful degradation: if trends fails, should return FAILED not raise
-    assert result.status in (FetchStatus.SUCCESS, FetchStatus.FAILED)
+    assert result.status == FetchStatus.SUCCESS
+    assert result.items_fetched == 1
+    assert len(result.documents) == 1
+    assert result.metadatas[0]["source"] == "trends"
+    assert result.metadatas[0]["source_url"] == ""
+
+
+@pytest.mark.asyncio
+async def test_trends_timeout():
+    """TrendsFetcher returns FAILED with 'timeout' error on asyncio.TimeoutError."""
+    from business_generator.fetchers.trends import TrendsFetcher
+    from business_generator.fetchers import FetchResult, FetchStatus
+
+    with patch("asyncio.wait_for", side_effect=asyncio.TimeoutError):
+        fetcher = TrendsFetcher()
+        result = await fetcher.fetch("test query")
+
+    assert isinstance(result, FetchResult)
+    assert result.status == FetchStatus.FAILED
+    assert "timeout" in result.error.lower()
+
+
+@pytest.mark.asyncio
+async def test_trends_http_error():
+    """TrendsFetcher returns FAILED when _fetch_trends_sync raises an HTTP error."""
+    from business_generator.fetchers.trends import TrendsFetcher
+    from business_generator.fetchers import FetchResult, FetchStatus
+
+    with patch("asyncio.to_thread", side_effect=Exception("HTTP 429")):
+        fetcher = TrendsFetcher()
+        result = await fetcher.fetch("test query")
+
+    assert isinstance(result, FetchResult)
+    assert result.status == FetchStatus.FAILED
+    assert "HTTP 429" in result.error
+
+
+@pytest.mark.asyncio
+async def test_trends_json_error():
+    """TrendsFetcher returns FAILED when _fetch_trends_sync raises a ValueError (JSON decode)."""
+    from business_generator.fetchers.trends import TrendsFetcher
+    from business_generator.fetchers import FetchResult, FetchStatus
+
+    with patch("asyncio.to_thread", side_effect=ValueError("JSON decode error")):
+        fetcher = TrendsFetcher()
+        result = await fetcher.fetch("test query")
+
+    assert isinstance(result, FetchResult)
+    assert result.status == FetchStatus.FAILED
+    assert "JSON decode error" in result.error
+
+
+@pytest.mark.asyncio
+async def test_trends_generic_exception():
+    """TrendsFetcher returns FAILED when _fetch_trends_sync raises any generic exception."""
+    from business_generator.fetchers.trends import TrendsFetcher
+    from business_generator.fetchers import FetchResult, FetchStatus
+
+    with patch("asyncio.to_thread", side_effect=RuntimeError("unknown error")):
+        fetcher = TrendsFetcher()
+        result = await fetcher.fetch("test query")
+
+    assert isinstance(result, FetchResult)
+    assert result.status == FetchStatus.FAILED
+    assert "unknown error" in result.error
 
 
 # ---------------------------------------------------------------------------
