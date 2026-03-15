@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-03-15T18:46:09.190Z"
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-03-15T18:55:19.271Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 20
-  completed_plans: 19
+  completed_plans: 20
   percent: 15
 ---
 
@@ -65,6 +65,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 04-market-data-fetchers P06 | 30 | 2 tasks | 4 files |
 | Phase 05-blend-ratio-score-fusion P01 | 4 | 2 tasks | 4 files |
 | Phase 05-blend-ratio-score-fusion P02 | 3 | 2 tasks | 3 files |
+| Phase 05-blend-ratio-score-fusion P03 | 15 | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -131,6 +132,8 @@ Recent decisions affecting current work:
 - [Phase 05-01]: chunks[:k] trim applied after sort — handles ceil over-fetch where market_n + internal_n may exceed k by 1
 - [Phase 05-02]: query_fused() and get_collection_status() co-located in query.py — all ChromaDB calls isolated; fuse_scores() stays pure
 - [Phase 05-02]: Empty-market warning emitted via FusedResult.warnings (not Python logging) — dashboard-consumable at API boundary
+- [Phase 05-03]: Integration tests use monkeypatching to inject ephemeral ChromaDB collections into query_fused() — avoids on-disk state while exercising the real retrieval path
+- [Phase 05-03]: Blend ratio verification done via source_collection field on FusedChunk — confirms it is a retrieval control, not a prompt instruction
 
 ### Pending Todos
 
@@ -144,6 +147,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T18:46:09.185Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-03-15T18:55:19.268Z
+Stopped at: Completed 05-03-PLAN.md
 Resume file: None

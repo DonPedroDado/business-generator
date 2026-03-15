@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Company Identity Pin** - Auto-generate, review, persist, and inject the company identity summary (completed 2026-03-15)
 - [x] **Phase 3: LLM Configuration + SDK API Contract** - Wire provider-agnostic LLM support and design the public SDK contract before implementation (completed 2026-03-15)
 - [ ] **Phase 4: Market Data Fetchers** - Async multi-source market signal ingestion with rate limiting and graceful degradation
-- [ ] **Phase 5: Blend Ratio + Score Fusion** - Retrieval-time alpha-weighted score fusion wiring both data pools into the query orchestrator
+- [x] **Phase 5: Blend Ratio + Score Fusion** - Retrieval-time alpha-weighted score fusion wiring both data pools into the query orchestrator (completed 2026-03-15)
 - [ ] **Phase 6: Report Generation + Citation Grounding** - Structured reports with charts, source attribution, and programmatic citation verification
 - [ ] **Phase 7: Web Dashboard** - Streamlit dashboard exposing the full analysis pipeline with progress feedback and analysis history
 - [ ] **Phase 8: Python SDK** - Installable Python package with clean public API, full type hints, and Jupyter notebook examples
@@ -183,7 +183,7 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | 2. Company Identity Pin | 3/3 | Complete   | 2026-03-15 |
 | 3. LLM Configuration + SDK API Contract | 3/3 | Complete   | 2026-03-15 |
 | 4. Market Data Fetchers | 5/6 | In Progress|  |
-| 5. Blend Ratio + Score Fusion | 2/3 | In Progress|  |
+| 5. Blend Ratio + Score Fusion | 3/3 | Complete   | 2026-03-15 |
 | 6. Report Generation + Citation Grounding | 0/5 | Not started | - |
 | 7. Web Dashboard | 0/5 | Not started | - |
 | 8. Python SDK | 0/5 | Not started | - |
