@@ -86,15 +86,15 @@ Plans:
   4. Tool fetches SEC filings (10-K, 10-Q) via edgartools and indexes extracted text
   5. Tool fetches content from user-provided RSS feed URLs via feedparser
   6. Tool fetches Google Trends data via trendspyg and degrades gracefully (partial report with source-status listing) if the source is unavailable or rate-limited
-**Plans**: TBD
+**Plans**: 6 plans
 
 Plans:
-- [ ] 04-01: Fetcher base infrastructure — async fetcher interface, session-level request budget, SQLite response cache keyed by query+date, 1 req/sec per provider
-- [ ] 04-02: News + RSS fetchers — newsapi-python integration, feedparser RSS crawl, error handling and partial degradation
-- [ ] 04-03: Financial fetchers — yfinance stock data, edgartools SEC EDGAR (10-K/10-Q), XBRL parsing validation
-- [ ] 04-04: Reddit fetcher — asyncpraw integration, sentiment extraction, compound rate limit testing (5 sequential multi-source queries)
-- [ ] 04-05: Google Trends fetcher — trendspyg integration, graceful degradation on 429 or unavailability, source-status reporting in partial reports
-- [ ] 04-06: Market ingestion pipeline — all fetcher outputs through the same chunking + embedding + ChromaDB `market_data` collection pipeline from Phase 1
+- [ ] 04-01-PLAN.md — Fetcher base infrastructure: BaseFetcher ABC, FetchResult/FetchStatus, aiosqlite cache with per-source TTLs, fetch_all() parallel orchestrator, keyword_extractor, Wave 0 test stubs
+- [ ] 04-02-PLAN.md — News + RSS fetchers: NewsFetcher (newsapi-python) + RSSFetcher (httpx + feedparser)
+- [ ] 04-03-PLAN.md — Financial fetchers: StockFetcher (yfinance per-ticker) + EdgarFetcher (edgartools 10-K/10-Q)
+- [ ] 04-04-PLAN.md — Reddit fetcher: RedditFetcher with injected asyncpraw instance, compound rate limit test
+- [ ] 04-05-PLAN.md — Google Trends fetcher: TrendsFetcher with 20s timeout and all-exception degradation
+- [ ] 04-06-PLAN.md — Market ingestion pipeline: ingest_fetch_results(), market_data collection, build_source_status_table(), human verification checkpoint
 
 ### Phase 5: Blend Ratio + Score Fusion
 **Goal**: The blend ratio slider produces measurably different retrieved context at every setting — not a prompt instruction, a retrieval control
@@ -106,7 +106,7 @@ Plans:
   3. Setting the ratio to 100% market / 0% internal produces retrieved chunks that are exclusively from the `market_data` collection — verifiable in source panel
   4. At intermediate settings (e.g., 70/30), the source distribution of retrieved chunks reflects the alpha weight within a measurable margin
   5. The query orchestrator wires identity pin + fused chunks + LLM call into a complete end-to-end analysis output
-**Plans**: TBD
+**Plans**: 6 plans
 
 Plans:
 - [ ] 05-01: Score fusion engine — `core/retrieval/score_fusion.py` implementing `score = alpha * market_score + (1 - alpha) * internal_score`, normalized, pure function with unit tests
@@ -123,7 +123,7 @@ Plans:
   3. Report includes Plotly charts for quantitative market signal data (price trends, sentiment over time, etc.)
   4. Every citation is programmatically verified to appear in the retrieved context — uncited outputs and phantom citations are rejected
   5. A collapsible source panel shows retrieved chunks so users can self-verify any claim
-**Plans**: TBD
+**Plans**: 6 plans
 
 Plans:
 - [ ] 06-01: Structured report schema — Pydantic result object with narrative sections, citations, chart data, source metadata
@@ -142,7 +142,7 @@ Plans:
   3. The blend ratio slider updates a live source distribution preview before a query is submitted
   4. The company identity summary is displayed with inline edit capability and a re-pin confirmation step
   5. The complete report renders in the dashboard with Plotly charts, source links, and a collapsible citation panel
-**Plans**: TBD
+**Plans**: 6 plans
 
 Plans:
 - [ ] 07-01: Dashboard scaffold — Streamlit app shell, FastAPI SSE backend, single-command launch (`python -m market_analyzer` or `streamlit run`)
@@ -161,7 +161,7 @@ Plans:
   3. The `analyze()` method returns a structured result object (not a raw string) with typed fields for narrative, citations, chart data
   4. SDK works with all four LLM providers configured in Phase 3, including Ollama for fully local inference
   5. Jupyter notebook example in the repo runs end-to-end without modification
-**Plans**: TBD
+**Plans**: 6 plans
 
 Plans:
 - [ ] 08-01: Package structure — pyproject.toml with hatchling, pip-installable with correct entry points, ruff linting, pytest setup
