@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 03-01-PLAN.md — config_loader.py implemented, generator.py refactored
-last_updated: "2026-03-15T13:28:37.637Z"
+stopped_at: Completed 03-02-PLAN.md — provider integration tests implemented
+last_updated: "2026-03-15T13:31:54.169Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
   completed_phases: 2
   total_plans: 11
-  completed_plans: 9
+  completed_plans: 10
   percent: 15
 ---
 
@@ -55,6 +55,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 02-company-identity-pin P02 | 2 | 2 tasks | 2 files |
 | Phase 02 P03 | 3 | 2 tasks | 3 files |
 | Phase 03-llm-configuration-sdk-api-contract P01 | 3 | 2 tasks | 5 files |
+| Phase 03-llm-configuration-sdk-api-contract P02 | 1 | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -93,6 +94,8 @@ Recent decisions affecting current work:
 - [Phase 03-01]: _PROVIDER_ENV_KEY_MAP maps provider name to env var — ollama intentionally absent (defaults to string 'ollama' in validate)
 - [Phase 03-01]: validate_llm_config returns None (not str|None) — raises ConfigError so callers use try/except
 - [Phase 03-01]: _call_llm in generator.py keeps fixed max_tokens=500, temperature=0.1 — identity task params, not passed through _build_litellm_kwargs
+- [Phase 03-02]: Integration tests import from identity.generator (not manager) — manager.generate_identity does not expose the collection= parameter
+- [Phase 03-02]: Ollama test uses imperative pytest.skip() inside body — not a skipif decorator — so pytest does NOT probe localhost:11434 at collection time
 
 ### Pending Todos
 
@@ -106,6 +109,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T13:28:37.632Z
-Stopped at: Completed 03-01-PLAN.md — config_loader.py implemented, generator.py refactored
+Last session: 2026-03-15T13:31:54.163Z
+Stopped at: Completed 03-02-PLAN.md — provider integration tests implemented
 Resume file: None
