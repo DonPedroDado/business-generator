@@ -768,3 +768,167 @@ def test_ingestion_integration():
 
     # Stub: actual implementation in plan 04-06
     assert True
+
+
+# ---------------------------------------------------------------------------
+# Plan 04-06: market_ingestion unit tests
+# ---------------------------------------------------------------------------
+
+
+def test_ingest_skips_failed_results(tmp_chroma_client):
+    """ingest_fetch_results with FAILED status → chunks_stored=0, collection stays empty."""
+    import chromadb
+    from business_generator.fetchers import FetchResult, FetchStatus
+    from business_generator.fetchers.market_ingestion import ingest_fetch_results
+
+    col = tmp_chroma_client.get_or_create_collection(
+        name="market_data_test_failed",
+        metadata={"hnsw:space": "cosine"},
+    )
+    result = FetchResult(
+        source="newsapi",
+        status=FetchStatus.FAILED,
+        documents=["Some article text here."],
+        metadatas=[{"source_url": "https://example.com"}],
+        items_fetched=0,
+        error="API error",
+    )
+    counts = ingest_fetch_results([result], col)
+    assert counts["newsapi"] == 0
+    assert col.count() == 0
+
+
+def test_ingest_stores_chunks(tmp_chroma_client):
+    """ingest_fetch_results with SUCCESS status stores at least 1 chunk in collection."""
+    from business_generator.fetchers import FetchResult, FetchStatus
+    from business_generator.fetchers.market_ingestion import ingest_fetch_results
+
+    col = tmp_chroma_client.get_or_create_collection(
+        name="market_data_test_chunks",
+        metadata={"hnsw:space": "cosine"},
+    )
+    long_text = "word " * 100  # 100 words, well over CHUNK_MIN_TOKENS (20)
+    result = FetchResult(
+        source="newsapi",
+        status=FetchStatus.SUCCESS,
+        documents=[long_text],
+        metadatas=[{"source_url": "https://example.com", "title": "Test", "published_at": "2026-03-15"}],
+        items_fetched=1,
+    )
+    counts = ingest_fetch_results([result], col)
+    assert counts["newsapi"] >= 1
+    assert col.count() >= 1
+
+
+def test_ingest_no_none_metadata(tmp_chroma_client):
+    """After ingestion, no metadata field should contain a None value."""
+    from business_generator.fetchers import FetchResult, FetchStatus
+    from business_generator.fetchers.market_ingestion import ingest_fetch_results
+
+    col = tmp_chroma_client.get_or_create_collection(
+        name="market_data_test_meta",
+        metadata={"hnsw:space": "cosine"},
+    )
+    long_text = "word " * 100
+    result = FetchResult(
+        source="rss",
+        status=FetchStatus.SUCCESS,
+        documents=[long_text],
+        metadatas=[{"source_url": "https://example.com/feed", "title": "Feed Item", "published_at": "2026-03-15"}],
+        items_fetched=1,
+    )
+    ingest_fetch_results([result], col)
+    stored = col.get(include=["metadatas"])
+    for meta in stored["metadatas"]:
+        for k, v in meta.items():
+            assert v is not None, f"None value found in metadata key: {k}"
+
+
+def test_ingest_skips_short_text(tmp_chroma_client):
+    """Documents with very short text (< CHUNK_MIN_TOKENS) contribute 0 chunks without error."""
+    from business_generator.fetchers import FetchResult, FetchStatus
+    from business_generator.fetchers.market_ingestion import ingest_fetch_results
+
+    col = tmp_chroma_client.get_or_create_collection(
+        name="market_data_test_short",
+        metadata={"hnsw:space": "cosine"},
+    )
+    result = FetchResult(
+        source="yfinance",
+        status=FetchStatus.SUCCESS,
+        documents=["hi"],  # well under 20 tokens
+        metadatas=[{"source_url": "", "title": "", "published_at": ""}],
+        items_fetched=1,
+    )
+    counts = ingest_fetch_results([result], col)
+    assert counts["yfinance"] == 0
+    assert col.count() == 0
+
+
+def test_source_status_table_all_sources():
+    """build_source_status_table with 6 results returns 6 dicts with correct status strings."""
+    from business_generator.fetchers import FetchResult, FetchStatus
+    from business_generator.fetchers.market_ingestion import build_source_status_table
+
+    sources = ["newsapi", "yfinance", "reddit", "edgar", "rss", "trends"]
+    results = [
+        FetchResult(source=s, status=FetchStatus.SUCCESS, items_fetched=5)
+        for s in sources
+    ]
+    table = build_source_status_table(results)
+    assert len(table) == 6
+    for row in table:
+        assert "source" in row
+        assert "status" in row
+        assert "items" in row
+        assert "error" in row
+        assert row["status"] == "fetched"
+        assert row["items"] == 5
+        assert row["error"] == ""
+
+
+def test_source_status_table_missing_source():
+    """If 'trends' not in results, table entry for 'trends' has status='skipped'."""
+    from business_generator.fetchers import FetchResult, FetchStatus
+    from business_generator.fetchers.market_ingestion import build_source_status_table
+
+    sources = ["newsapi", "yfinance", "reddit", "edgar", "rss"]  # no "trends"
+    results = [
+        FetchResult(source=s, status=FetchStatus.SUCCESS, items_fetched=3)
+        for s in sources
+    ]
+    table = build_source_status_table(results)
+    assert len(table) == 6
+    trends_row = next(r for r in table if r["source"] == "trends")
+    assert trends_row["status"] == "skipped"
+
+
+@pytest.mark.integration
+def test_ingestion_pipeline_integration(tmp_chroma_client):
+    """Integration: 6 FetchResults (all SUCCESS) → data lands in market_data collection."""
+    from business_generator.fetchers import FetchResult, FetchStatus
+    from business_generator.fetchers.market_ingestion import ingest_fetch_results
+    from business_generator.ingestion.store import get_or_create_market_data_collection
+
+    col = get_or_create_market_data_collection(tmp_chroma_client)
+    assert col.metadata.get("hnsw:space") == "cosine"
+
+    sources = ["newsapi", "yfinance", "reddit", "edgar", "rss", "trends"]
+    doc_text = "Market data text. " * 50  # ~150 tokens — fits in one chunk
+    results = [
+        FetchResult(
+            source=s,
+            status=FetchStatus.SUCCESS,
+            documents=[doc_text],
+            metadatas=[{"source_url": "", "title": s + " item", "published_at": "2026-03-15"}],
+            items_fetched=1,
+        )
+        for s in sources
+    ]
+    counts = ingest_fetch_results(results, col)
+    # Each document should produce at least 1 chunk
+    assert col.count() >= 6
+    # All sources should have been processed
+    assert set(counts.keys()) == set(sources)
+    for s in sources:
+        assert counts[s] >= 1
