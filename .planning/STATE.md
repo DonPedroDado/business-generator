@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 06-report-generation-citation-grounding-04-PLAN.md
-last_updated: "2026-03-15T20:35:15.916Z"
+stopped_at: Completed 06-report-generation-citation-grounding-05-PLAN.md
+last_updated: "2026-03-15T20:41:00.169Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 25
-  completed_plans: 24
+  completed_plans: 25
   percent: 15
 ---
 
@@ -70,6 +70,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 06-report-generation-citation-grounding P02 | 7 | 2 tasks | 2 files |
 | Phase 06-report-generation-citation-grounding P03 | 3 | 2 tasks | 2 files |
 | Phase 06-report-generation-citation-grounding P04 | 3 | 2 tasks | 3 files |
+| Phase 06-report-generation-citation-grounding P05 | 25 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -148,6 +149,9 @@ Recent decisions affecting current work:
 - [Phase 06-03]: max_retries=2 means 3 total LLM calls before ReportError — per CONTEXT.md locked decision
 - [Phase 06-04]: extract_charts implemented all 4 builders in one atomic commit — TDD RED covered all types upfront
 - [Phase 06-04]: Reddit ordinal labels ('Post 1', 'Post 2') used as x-axis — no date/published_at in Reddit metadata
+- [Phase 06-05]: generate_report auto-upgrades max_tokens to 4000 when config value < 4000 — report generation needs higher token budget than identity task
+- [Phase 06-05]: to_markdown omits ## Charts and ## Warnings sections when those lists are empty — avoids blank headers that mislead consumers
+- [Phase 06-05]: generate_report lets ReportError propagate uncaught — Phase 8 Analyzer decides retry/abort policy
 
 ### Pending Todos
 
@@ -161,6 +165,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T20:35:15.912Z
-Stopped at: Completed 06-report-generation-citation-grounding-04-PLAN.md
+Last session: 2026-03-15T20:41:00.165Z
+Stopped at: Completed 06-report-generation-citation-grounding-05-PLAN.md
 Resume file: None
