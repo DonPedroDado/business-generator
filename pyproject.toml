@@ -18,6 +18,13 @@ dependencies = [
     "pandas",
     "httpx",
     "beautifulsoup4",
+    "newsapi-python",
+    "asyncpraw",
+    "edgartools",
+    "feedparser",
+    "trendspyg",
+    "aiosqlite",
+    "yfinance",
 ]
 
 [project.optional-dependencies]

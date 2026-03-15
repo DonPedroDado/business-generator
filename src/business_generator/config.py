@@ -24,3 +24,6 @@ IDENTITY_DB_PATH = _PKG_ROOT / "data" / "identity.db"
 
 # LLM config file (env-var + file pattern; shared with Phase 3)
 CONFIG_PATH = _PKG_ROOT / "data" / "config.json"
+
+# SQLite response cache for market data fetchers
+CACHE_DB_PATH = _PKG_ROOT / "data" / "fetch_cache.db"
