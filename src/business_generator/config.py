@@ -18,3 +18,9 @@ CRAWL_MAX_PAGES = 50
 
 # Sparse-content threshold for JS-rendered page detection
 CRAWL_MIN_WORDS_PER_PAGE = 50
+
+# Identity SQLite store — persists approved company identity versions
+IDENTITY_DB_PATH = _PKG_ROOT / "data" / "identity.db"
+
+# LLM config file (env-var + file pattern; shared with Phase 3)
+CONFIG_PATH = _PKG_ROOT / "data" / "config.json"
