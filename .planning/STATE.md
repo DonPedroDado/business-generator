@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: in_progress
-stopped_at: "Completed 02-01-PLAN.md"
-last_updated: "2026-03-15T11:49:31Z"
+status: completed
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-03-15T11:54:29.484Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
   completed_phases: 1
-  total_plans: 6
-  completed_plans: 6
+  total_plans: 8
+  completed_plans: 7
   percent: 15
 ---
 
@@ -52,6 +52,7 @@ Progress: [██░░░░░░░░] 15%
 *Updated after each plan completion*
 | Phase 01 P04 | 8 | 1 tasks | 2 files |
 | Phase 01-document-ingestion P02 | 2 | 1 tasks | 3 files |
+| Phase 02-company-identity-pin P02 | 2 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,9 @@ Recent decisions affecting current work:
 - [01-05]: Extension dispatch table (_EXTENSION_DISPATCH) maps suffix to private handler name string; globals() lookup keeps dispatch extensible without if/elif chains
 - [01-05]: URL convenience routing: ingest(path="https://...") auto-redirects to ingest_url — callers do not need to select url= kwarg explicitly
 - [01-05]: manager.py is thin — no business logic, only routing and collection management — keeps parsers independently testable
+- [Phase 02-02]: Revert-as-insert pattern: revert_to_version() inserts a new approved row copying old data_json — history is append-only, nothing is mutated
+- [Phase 02-02]: get_connection() accepts explicit db_path for test isolation — when db_path is passed, always opens a fresh connection (no singleton caching)
+- [Phase 02-02]: Approved-only pruning: _prune_old_versions only counts and deletes rows with status='approved'; draft rows are never pruned
 
 ### Pending Todos
 
@@ -94,6 +98,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T08:32:52.847Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-company-identity-pin/02-CONTEXT.md
+Last session: 2026-03-15T11:54:29.477Z
+Stopped at: Completed 02-02-PLAN.md
+Resume file: None
