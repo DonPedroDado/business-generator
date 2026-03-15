@@ -106,12 +106,12 @@ Plans:
   3. Setting the ratio to 100% market / 0% internal produces retrieved chunks that are exclusively from the `market_data` collection — verifiable in source panel
   4. At intermediate settings (e.g., 70/30), the source distribution of retrieved chunks reflects the alpha weight within a measurable margin
   5. The query orchestrator wires identity pin + fused chunks + LLM call into a complete end-to-end analysis output
-**Plans**: 6 plans
+**Plans**: 3 plans
 
 Plans:
-- [ ] 05-01: Score fusion engine — `core/retrieval/score_fusion.py` implementing `score = alpha * market_score + (1 - alpha) * internal_score`, normalized, pure function with unit tests
-- [ ] 05-02: Dual-collection retrieval — LlamaIndex query engines for both ChromaDB collections, score normalization, alpha parameter threading
-- [ ] 05-03: Query orchestrator — wires identity pin + score fusion + LLM provider into single `analyze(question, alpha)` call; end-to-end integration test
+- [ ] 05-01-PLAN.md — Score fusion contracts + pure function: FusedChunk/FusedResult dataclasses, RetrievalError, fuse_scores() with Wave 0 test stubs
+- [ ] 05-02-PLAN.md — ChromaDB orchestration: query.py with query_fused() proportional split, empty-collection fallback, get_collection_status()
+- [ ] 05-03-PLAN.md — Integration tests + human verify: end-to-end blend ratio verification at alpha=0.0, 0.7, 1.0
 
 ### Phase 6: Report Generation + Citation Grounding
 **Goal**: Every analysis produces a structured report where every claim is traceable to a source chunk present in the retrieved context
