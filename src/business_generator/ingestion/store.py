@@ -91,3 +91,15 @@ def delete_document(collection, doc_id: str) -> int:
     if result["ids"]:
         collection.delete(where={"doc_id": doc_id})
     return len(result["ids"])
+
+
+def get_or_create_market_data_collection(client: chromadb.PersistentClient | None = None):
+    """
+    Return the market_data collection, creating with cosine distance if absent.
+    CRITICAL: hnsw:space="cosine" required — Phase 5 score fusion uses cosine on both collections.
+    """
+    c = client or get_client()
+    return c.get_or_create_collection(
+        name="market_data",
+        metadata={"hnsw:space": "cosine"},
+    )

@@ -7,6 +7,7 @@ and are imported directly by callers.
 from .base import BaseFetcher, FetchResult, FetchStatus
 from .cache import FetchCache, CACHE_TTL_SECONDS
 from .edgar import EdgarFetcher
+from .market_ingestion import ingest_fetch_results, build_source_status_table
 from .news import NewsFetcher
 from .orchestrator import fetch_all, DEFAULT_TIMEOUTS
 from .reddit import RedditFetcher, REDDIT_SUBREDDITS
@@ -22,6 +23,8 @@ __all__ = [
     "CACHE_TTL_SECONDS",
     "fetch_all",
     "DEFAULT_TIMEOUTS",
+    "ingest_fetch_results",
+    "build_source_status_table",
     "EdgarFetcher",
     "NewsFetcher",
     "RedditFetcher",
