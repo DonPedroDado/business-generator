@@ -321,14 +321,56 @@ def test_keyword_extraction_raises_config_error_on_bad_config(tmp_path, monkeypa
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(reason="implemented in plan 04-02", strict=False)
-def test_news_fetcher():
+@pytest.mark.asyncio
+async def test_news_fetcher(mock_newsapi_client):
+    """NewsFetcher returns SUCCESS with 1 article when API call succeeds."""
     from business_generator.fetchers.news import NewsFetcher
-    from business_generator.fetchers import FetchResult
+    from business_generator.fetchers import FetchResult, FetchStatus
 
-    fetcher = NewsFetcher(api_key="test")
-    result = asyncio.get_event_loop().run_until_complete(fetcher.fetch("test query"))
+    with patch("newsapi.NewsApiClient", return_value=mock_newsapi_client):
+        fetcher = NewsFetcher(api_key="valid_key")
+        result = await fetcher.fetch("Southeast Asia markets")
+
     assert isinstance(result, FetchResult)
+    assert result.status == FetchStatus.SUCCESS
+    assert result.items_fetched == 1
+    assert len(result.documents) == 1
+    assert result.documents[0] == "Test Article\n\nTest article description for market research."
+    assert result.metadatas[0]["source_url"] is not None
+    assert result.metadatas[0]["source_url"] == "https://example.com/news/1"
+    assert result.metadatas[0]["source"] == "newsapi"
+    assert result.metadatas[0]["published_at"] == "2026-03-15T00:00:00Z"
+
+
+@pytest.mark.asyncio
+async def test_news_fetcher_no_key(monkeypatch):
+    """NewsFetcher with no api_key and no env var returns SKIPPED."""
+    from business_generator.fetchers.news import NewsFetcher
+    from business_generator.fetchers import FetchStatus
+
+    monkeypatch.delenv("NEWS_API_KEY", raising=False)
+    fetcher = NewsFetcher(api_key=None)
+    result = await fetcher.fetch("test query")
+
+    assert result.status == FetchStatus.SKIPPED
+    assert result.error == "NEWS_API_KEY not configured"
+
+
+@pytest.mark.asyncio
+async def test_news_fetcher_api_error(monkeypatch):
+    """NewsFetcher returns FAILED when the NewsAPI call raises an exception."""
+    from business_generator.fetchers.news import NewsFetcher
+    from business_generator.fetchers import FetchStatus
+
+    mock_client = MagicMock()
+    mock_client.get_everything.side_effect = Exception("API quota exceeded")
+
+    with patch("newsapi.NewsApiClient", return_value=mock_client):
+        fetcher = NewsFetcher(api_key="valid_key")
+        result = await fetcher.fetch("test query")
+
+    assert result.status == FetchStatus.FAILED
+    assert "API quota exceeded" in result.error
 
 
 @pytest.mark.xfail(reason="implemented in plan 04-02", strict=False)
