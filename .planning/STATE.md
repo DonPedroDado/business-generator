@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-03-15T18:41:00.347Z"
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-03-15T18:46:09.190Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 20
-  completed_plans: 18
+  completed_plans: 19
   percent: 15
 ---
 
@@ -64,6 +64,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 04-market-data-fetchers P05 | 5 | 1 tasks | 3 files |
 | Phase 04-market-data-fetchers P06 | 30 | 2 tasks | 4 files |
 | Phase 05-blend-ratio-score-fusion P01 | 4 | 2 tasks | 4 files |
+| Phase 05-blend-ratio-score-fusion P02 | 3 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -128,6 +129,8 @@ Recent decisions affecting current work:
 - [Phase 05-01]: Negative fused_scores are valid (anti-correlated chunks, distance > 1.0) — never clamped to [0, 1]
 - [Phase 05-01]: _compute_split() returns (0, k) at alpha=0.0 and (k, 0) at alpha=1.0 — caller skips the zero-count collection entirely
 - [Phase 05-01]: chunks[:k] trim applied after sort — handles ceil over-fetch where market_n + internal_n may exceed k by 1
+- [Phase 05-02]: query_fused() and get_collection_status() co-located in query.py — all ChromaDB calls isolated; fuse_scores() stays pure
+- [Phase 05-02]: Empty-market warning emitted via FusedResult.warnings (not Python logging) — dashboard-consumable at API boundary
 
 ### Pending Todos
 
@@ -141,6 +144,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T18:41:00.342Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-03-15T18:46:09.185Z
+Stopped at: Completed 05-02-PLAN.md
 Resume file: None

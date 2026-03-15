@@ -183,7 +183,7 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | 2. Company Identity Pin | 3/3 | Complete   | 2026-03-15 |
 | 3. LLM Configuration + SDK API Contract | 3/3 | Complete   | 2026-03-15 |
 | 4. Market Data Fetchers | 5/6 | In Progress|  |
-| 5. Blend Ratio + Score Fusion | 0/3 | Not started | - |
+| 5. Blend Ratio + Score Fusion | 2/3 | In Progress|  |
 | 6. Report Generation + Citation Grounding | 0/5 | Not started | - |
 | 7. Web Dashboard | 0/5 | Not started | - |
 | 8. Python SDK | 0/5 | Not started | - |
