@@ -35,10 +35,10 @@
 
 ### Analysis & Report
 
-- [ ] **REPORT-01**: User can type a strategic question in natural language and receive a complete analysis report
-- [ ] **REPORT-02**: Report includes narrative analysis with every claim linked to its source document or market signal
-- [ ] **REPORT-03**: Report includes charts and visual representations of market signal data (e.g., price trends, sentiment over time)
-- [ ] **REPORT-04**: Source attribution is present on every claim — uncited outputs are not acceptable
+- [x] **REPORT-01**: User can type a strategic question in natural language and receive a complete analysis report
+- [x] **REPORT-02**: Report includes narrative analysis with every claim linked to its source document or market signal
+- [x] **REPORT-03**: Report includes charts and visual representations of market signal data (e.g., price trends, sentiment over time)
+- [x] **REPORT-04**: Source attribution is present on every claim — uncited outputs are not acceptable
 
 ### Web Dashboard
 
@@ -118,10 +118,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SIGNAL-06 | Phase 4 | Complete |
 | BLEND-01 | Phase 5 | Complete |
 | BLEND-02 | Phase 5 | Complete |
-| REPORT-01 | Phase 6 | Pending |
-| REPORT-02 | Phase 6 | Pending |
-| REPORT-03 | Phase 6 | Pending |
-| REPORT-04 | Phase 6 | Pending |
+| REPORT-01 | Phase 6 | Complete |
+| REPORT-02 | Phase 6 | Complete |
+| REPORT-03 | Phase 6 | Complete |
+| REPORT-04 | Phase 6 | Complete |
 | DASH-01 | Phase 7 | Pending |
 | DASH-02 | Phase 7 | Pending |
 | DASH-03 | Phase 7 | Pending |
