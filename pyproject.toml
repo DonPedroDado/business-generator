@@ -25,6 +25,7 @@ dependencies = [
     "trendspyg",
     "aiosqlite",
     "yfinance",
+    "plotly>=5.0",
 ]
 
 [project.optional-dependencies]
