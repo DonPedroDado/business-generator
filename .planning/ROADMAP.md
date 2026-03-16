@@ -142,14 +142,14 @@ Plans:
   3. The blend ratio slider updates a live source distribution preview before a query is submitted
   4. The company identity summary is displayed with inline edit capability and a re-pin confirmation step
   5. The complete report renders in the dashboard with Plotly charts, source links, and a collapsible citation panel
-**Plans**: 6 plans
+**Plans**: 5 plans
 
 Plans:
-- [ ] 07-01: Dashboard scaffold — Streamlit app shell, FastAPI SSE backend, single-command launch (`python -m market_analyzer` or `streamlit run`)
-- [ ] 07-02: Document upload UI — drag-and-drop upload, per-file status indicator, progress bar, plain-language error translation
-- [ ] 07-03: Identity panel — company identity display, inline edit, re-pin confirmation, visual indicator of pinned status
-- [ ] 07-04: Analysis UI — blend ratio slider with live source distribution preview, question input, submit + streaming progress
-- [ ] 07-05: Report display + history — Plotly chart rendering, collapsible citation panel, analysis history browser backed by SQLite
+- [ ] 07-01-PLAN.md — Scaffold: __main__.py two-process launcher, FastAPI backend skeleton, Streamlit app shell, SSE client, history_db, Wave 0 test stubs
+- [ ] 07-02-PLAN.md — Document upload sidebar: file uploader with per-file status, plain-language error translation, ingested documents list with Remove
+- [ ] 07-03-PLAN.md — Identity panel: display active identity, inline edit all fields, two-step re-pin confirmation via approve_identity()
+- [ ] 07-04-PLAN.md — Analysis UI: blend ratio slider with live preview, question form, SSE consumer with live stage log, real pipeline_runner wiring
+- [ ] 07-05-PLAN.md — Report display + history: render_report() with Plotly charts + citation panel, render_history_section(), app.py wiring, human verify
 
 ### Phase 8: Python SDK
 **Goal**: Developers can install the package via pip and run a full analysis pipeline in five lines — with the same result object the dashboard uses
