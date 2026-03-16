@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 07-web-dashboard-02-PLAN.md
-last_updated: "2026-03-16T13:08:07.096Z"
+stopped_at: Completed 07-web-dashboard-04-PLAN.md
+last_updated: "2026-03-16T13:15:38.055Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 30
-  completed_plans: 27
+  completed_plans: 28
   percent: 15
 ---
 
@@ -73,6 +73,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 06-report-generation-citation-grounding P05 | 25 | 3 tasks | 4 files |
 | Phase 07-web-dashboard P01 | 4 | 2 tasks | 14 files |
 | Phase 07-web-dashboard P02 | 3 | 2 tasks | 2 files |
+| Phase 07-web-dashboard P04 | 4 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -159,6 +160,9 @@ Recent decisions affecting current work:
 - [Phase 07-01]: history_db uses sqlite3 stdlib (sync) not aiosqlite — Streamlit runs in sync context
 - [Phase 07-02]: _translate_error() uses case-insensitive substring matching — returns raw string for unrecognised; empty string passes through unchanged (not sentinel)
 - [Phase 07-02]: render_docs_section() uses doc.get('chunks_count', doc.get('total_chunks', '?')) — list_ingested_documents() returns total_chunks not chunks_count
+- [Phase 07-04]: run_pipeline yields JSON strings (not StageEvent objects) — avoids circular import with server.py per Phase 07-01 decision
+- [Phase 07-04]: server.py event_generator wraps pipeline_runner JSON strings as {'data': event_json} dicts — sse_starlette EventSourceResponse accepts dict with 'data' key
+- [Phase 07-04]: Per-source fetch fault tolerance: each of 6 fetch stages has its own try/except; yields failed StageEvent and continues; only aborts when ALL 6 sources fail
 
 ### Pending Todos
 
@@ -172,6 +176,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-16T13:08:07.089Z
-Stopped at: Completed 07-web-dashboard-02-PLAN.md
+Last session: 2026-03-16T13:15:38.048Z
+Stopped at: Completed 07-web-dashboard-04-PLAN.md
 Resume file: None
