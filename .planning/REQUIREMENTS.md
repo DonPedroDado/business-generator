@@ -42,7 +42,7 @@
 
 ### Web Dashboard
 
-- [ ] **DASH-01**: User can access all functionality via a web dashboard (Streamlit)
+- [x] **DASH-01**: User can access all functionality via a web dashboard (Streamlit)
 - [ ] **DASH-02**: Dashboard includes document upload with per-file ingestion progress and error feedback
 - [ ] **DASH-03**: Dashboard includes the blend ratio slider that controls retrieval weighting
 - [ ] **DASH-04**: Dashboard displays the company identity summary with inline edit capability
@@ -122,7 +122,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REPORT-02 | Phase 6 | Complete |
 | REPORT-03 | Phase 6 | Complete |
 | REPORT-04 | Phase 6 | Complete |
-| DASH-01 | Phase 7 | Pending |
+| DASH-01 | Phase 7 | Complete |
 | DASH-02 | Phase 7 | Pending |
 | DASH-03 | Phase 7 | Pending |
 | DASH-04 | Phase 7 | Pending |
