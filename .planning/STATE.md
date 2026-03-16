@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 07-web-dashboard-01-PLAN.md
-last_updated: "2026-03-16T13:02:34.755Z"
+stopped_at: Completed 07-web-dashboard-02-PLAN.md
+last_updated: "2026-03-16T13:08:07.096Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 30
-  completed_plans: 26
+  completed_plans: 27
   percent: 15
 ---
 
@@ -72,6 +72,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 06-report-generation-citation-grounding P04 | 3 | 2 tasks | 3 files |
 | Phase 06-report-generation-citation-grounding P05 | 25 | 3 tasks | 4 files |
 | Phase 07-web-dashboard P01 | 4 | 2 tasks | 14 files |
+| Phase 07-web-dashboard P02 | 3 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -156,6 +157,8 @@ Recent decisions affecting current work:
 - [Phase 07-01]: pipeline_runner.py avoids circular import with server.py by serializing StageEvent as inline dict
 - [Phase 07-01]: asyncpraw import restricted to backend lifespan only — dashboard/ never imports asyncpraw (Streamlit event loop conflict)
 - [Phase 07-01]: history_db uses sqlite3 stdlib (sync) not aiosqlite — Streamlit runs in sync context
+- [Phase 07-02]: _translate_error() uses case-insensitive substring matching — returns raw string for unrecognised; empty string passes through unchanged (not sentinel)
+- [Phase 07-02]: render_docs_section() uses doc.get('chunks_count', doc.get('total_chunks', '?')) — list_ingested_documents() returns total_chunks not chunks_count
 
 ### Pending Todos
 
@@ -169,6 +172,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-16T13:02:34.752Z
-Stopped at: Completed 07-web-dashboard-01-PLAN.md
+Last session: 2026-03-16T13:08:07.089Z
+Stopped at: Completed 07-web-dashboard-02-PLAN.md
 Resume file: None
