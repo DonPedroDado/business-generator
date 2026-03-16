@@ -45,7 +45,7 @@
 - [x] **DASH-01**: User can access all functionality via a web dashboard (Streamlit)
 - [x] **DASH-02**: Dashboard includes document upload with per-file ingestion progress and error feedback
 - [x] **DASH-03**: Dashboard includes the blend ratio slider that controls retrieval weighting
-- [ ] **DASH-04**: Dashboard displays the company identity summary with inline edit capability
+- [x] **DASH-04**: Dashboard displays the company identity summary with inline edit capability
 - [ ] **DASH-05**: Dashboard renders the complete report with charts and source links
 
 ### Python SDK
@@ -125,7 +125,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-01 | Phase 7 | Complete |
 | DASH-02 | Phase 7 | Complete |
 | DASH-03 | Phase 7 | Complete |
-| DASH-04 | Phase 7 | Pending |
+| DASH-04 | Phase 7 | Complete |
 | DASH-05 | Phase 7 | Pending |
 | SDK-01 | Phase 8 | Pending |
 | SDK-02 | Phase 8 | Pending |
