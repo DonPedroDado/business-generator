@@ -156,19 +156,18 @@ Plans:
 **Depends on**: Phase 6 (stable orchestrator and report schema), Phase 3 (API contract designed)
 **Requirements**: SDK-01, SDK-02, SDK-04
 **Success Criteria** (what must be TRUE):
-  1. Developer can install the package with `pip install market-trend-analyzer` (or equivalent) and import `Analyzer`
+  1. Developer can install the package with `pip install business-generator` and import `Analyzer`
   2. Developer can run the full pipeline (ingest → fetch → blend → report) in fewer than 10 lines of Python
   3. The `analyze()` method returns a structured result object (not a raw string) with typed fields for narrative, citations, chart data
   4. SDK works with all four LLM providers configured in Phase 3, including Ollama for fully local inference
   5. Jupyter notebook example in the repo runs end-to-end without modification
-**Plans**: 6 plans
+**Plans**: 4 plans
 
 Plans:
-- [ ] 08-01: Package structure — pyproject.toml with hatchling, pip-installable with correct entry points, ruff linting, pytest setup
-- [ ] 08-02: `Analyzer` class — thin public wrapper over core orchestrator, `ingest()`, `ask()`, `set_blend()`, `get_company_identity()`, `set_company_identity()` per Phase 3 API contract
-- [ ] 08-03: Type hints + result objects — full type annotations on all public methods, Pydantic result objects propagated from Phase 6 schema
-- [ ] 08-04: Async variant + Ollama integration test — synchronous default wrapping async internals, async variant for advanced use, end-to-end Ollama test
-- [ ] 08-05: Jupyter notebook examples — hello-world notebook (5-line ingest + ask), advanced blend ratio notebook, shipped in `examples/` directory
+- [ ] 08-01-PLAN.md — Wave 0 test stubs: test_sdk_imports.py, test_sdk_analyzer.py, test_sdk_integration_ollama.py (all RED — implementation pending)
+- [ ] 08-02-PLAN.md — Package foundation: __init__.py SDK re-exports (Analyzer, AsyncAnalyzer, AnalysisResult, SourceRef, ChartSpec, ConfigError), pyproject.toml PyPI metadata + nest_asyncio dep, python -m build passes
+- [ ] 08-03-PLAN.md — Analyzer.analyze() implementation: direct pipeline steps (query_fused + generate_report), asyncio bridge with nest_asyncio Jupyter compat, AsyncAnalyzer subclass
+- [ ] 08-04-PLAN.md — Distribution + examples: examples/hello_world.ipynb, examples/advanced_blend.ipynb, .github/workflows/release.yml tag-triggered Trusted Publishing, human verify checkpoint
 
 ## Progress
 
@@ -186,4 +185,4 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | 5. Blend Ratio + Score Fusion | 3/3 | Complete   | 2026-03-15 |
 | 6. Report Generation + Citation Grounding | 5/5 | Complete   | 2026-03-15 |
 | 7. Web Dashboard | 5/5 | Complete   | 2026-03-16 |
-| 8. Python SDK | 0/5 | Not started | - |
+| 8. Python SDK | 0/4 | Not started | - |
