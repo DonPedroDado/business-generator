@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 07-web-dashboard-03-PLAN.md
-last_updated: "2026-03-16T13:21:46.470Z"
+stopped_at: "Checkpoint 07-web-dashboard-05: awaiting human verification of full dashboard"
+last_updated: "2026-03-16T13:26:43.310Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 30
-  completed_plans: 29
+  completed_plans: 30
   percent: 15
 ---
 
@@ -75,6 +75,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 07-web-dashboard P02 | 3 | 2 tasks | 2 files |
 | Phase 07-web-dashboard P04 | 4 | 2 tasks | 4 files |
 | Phase 07-web-dashboard P03 | 4 | 1 tasks | 2 files |
+| Phase 07-web-dashboard P05 | 525656 | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -166,6 +167,8 @@ Recent decisions affecting current work:
 - [Phase 07-04]: Per-source fetch fault tolerance: each of 6 fetch stages has its own try/except; yields failed StageEvent and continues; only aborts when ALL 6 sources fail
 - [Phase 07-03]: CompanyIdentity fields adapted to actual model (differentiators/additional_context) — plan interface doc was stale (showed key_markets/founded_year/summary_prose)
 - [Phase 07-03]: _identity_fields_from_session() left public so unit tests can import and verify assembly logic independently of Streamlit
+- [Phase 07-web-dashboard]: [Phase 07-05]: save_analysis called inside render_main_area after successful stream — avoids double-save when user clicks View from history
+- [Phase 07-web-dashboard]: [Phase 07-05]: render_report uses go.Figure(chart_spec_data_dict) with width='stretch' (not use_container_width — deprecated in Streamlit 1.32)
 
 ### Pending Todos
 
@@ -179,6 +182,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-16T13:21:46.464Z
-Stopped at: Completed 07-web-dashboard-03-PLAN.md
+Last session: 2026-03-16T13:26:43.304Z
+Stopped at: Checkpoint 07-web-dashboard-05: awaiting human verification of full dashboard
 Resume file: None
