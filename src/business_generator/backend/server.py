@@ -77,8 +77,8 @@ async def analyze(request: AnalyzeRequest) -> EventSourceResponse:
 
     from business_generator.backend import pipeline_runner
 
-    async def event_generator() -> AsyncIterator[str]:
+    async def event_generator():
         async for event_json in pipeline_runner.run_pipeline(request, app.state.reddit):
-            yield event_json
+            yield {"data": event_json}
 
     return EventSourceResponse(event_generator())
