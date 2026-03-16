@@ -1,8 +1,10 @@
 """Sidebar UI for the Business Generator dashboard.
 
 Provides:
-    render_docs_section() -- document upload + file list UI
-    _translate_error()    -- human-readable error mapping for ingest failures
+    render_docs_section()     -- document upload + file list UI
+    _translate_error()        -- human-readable error mapping for ingest failures
+    render_identity_section() -- company identity display, inline edit, and re-pin
+    _identity_fields_from_session() -- assemble CompanyIdentity from session_state
 """
 
 from __future__ import annotations
@@ -12,6 +14,8 @@ import tempfile
 
 import streamlit as st
 
+from business_generator.identity.store import get_active, approve_identity
+from business_generator.identity.models import CompanyIdentity
 from business_generator.ingestion.manager import ingest, list_ingested_documents, remove_document
 from business_generator.ingestion.pipeline import IngestStatus
 
@@ -151,3 +155,138 @@ def render_docs_section() -> None:
             if col2.button("Remove", key=f"remove_{doc['doc_id']}"):
                 remove_document(doc["doc_id"])
                 st.rerun()
+
+
+# ---------------------------------------------------------------------------
+# Company Identity section
+# ---------------------------------------------------------------------------
+
+
+def _identity_fields_from_session(session_state: dict) -> CompanyIdentity:
+    """Assemble a CompanyIdentity from session_state edit keys (ie_*).
+
+    List-type fields are stored as newline-separated strings in text_area
+    widgets; this function splits them back into lists, stripping blank entries.
+
+    Args:
+        session_state: A dict-like object containing ``ie_*`` edit keys and
+            ``_ie_orig_identity`` (the original CompanyIdentity, used to
+            preserve any fields not exposed in the edit form).
+
+    Returns:
+        A new CompanyIdentity built from the session_state values.
+    """
+
+    def _parse_list(raw: str) -> list[str]:
+        return [item.strip() for item in raw.splitlines() if item.strip()]
+
+    return CompanyIdentity(
+        company_name=session_state.get("ie_company_name", ""),
+        industry=session_state.get("ie_industry", ""),
+        core_products=_parse_list(session_state.get("ie_core_products", "")),
+        differentiators=_parse_list(session_state.get("ie_differentiators", "")),
+        strategic_priorities=_parse_list(session_state.get("ie_strategic_priorities", "")),
+        additional_context=session_state.get("ie_additional_context") or None,
+    )
+
+
+def render_identity_section() -> None:
+    """Render the Company Identity section in the Streamlit sidebar.
+
+    Provides:
+    - Display mode: shows company_name, industry, and a caption with
+      additional_context (truncated to 200 chars).
+    - Edit mode: inline text_input/text_area widgets for all fields; list
+      fields use one item per line convention.
+    - Two-step re-pin confirmation: clicking Save & Re-pin sets
+      ``identity_pending_save`` flag; clicking Confirm Re-pin calls
+      ``approve_identity()`` and resets to display mode.
+
+    Must be called inside ``with st.sidebar:`` from app.py.
+    """
+    st.header("Company Identity")
+    identity = get_active()
+
+    if identity is None:
+        st.info("No company identity pinned yet. Upload documents first.")
+        return
+
+    if not st.session_state.get("identity_edit_mode", False):
+        # --- DISPLAY MODE ---
+        st.markdown(f"**{identity.company_name}** — {identity.industry}")
+        if identity.additional_context:
+            caption_text = (
+                identity.additional_context[:200] + "..."
+                if len(identity.additional_context) > 200
+                else identity.additional_context
+            )
+            st.caption(caption_text)
+        if st.button("Edit Identity", key="identity_edit_btn"):
+            # Pre-populate session_state edit fields from current identity
+            st.session_state["ie_company_name"] = identity.company_name
+            st.session_state["ie_industry"] = identity.industry
+            st.session_state["ie_core_products"] = "\n".join(identity.core_products)
+            st.session_state["ie_differentiators"] = "\n".join(identity.differentiators)
+            st.session_state["ie_strategic_priorities"] = "\n".join(
+                identity.strategic_priorities
+            )
+            st.session_state["ie_additional_context"] = identity.additional_context or ""
+            st.session_state["_ie_orig_identity"] = identity
+            st.session_state["identity_edit_mode"] = True
+            st.rerun()
+
+    else:
+        # --- EDIT MODE ---
+        st.caption("Edit fields below. One item per line for list fields.")
+        company_name = st.text_input("Company Name", key="ie_company_name")
+        industry = st.text_input("Industry", key="ie_industry")
+        core_products = st.text_area(
+            "Core Products (one per line)", key="ie_core_products"
+        )
+        differentiators = st.text_area(
+            "Differentiators (one per line)", key="ie_differentiators"
+        )
+        strategic_priorities = st.text_area(
+            "Strategic Priorities (one per line)", key="ie_strategic_priorities"
+        )
+        additional_context = st.text_area(
+            "Additional Context", key="ie_additional_context", height=100
+        )
+
+        col1, col2 = st.columns(2)
+        if col1.button("Save & Re-pin", key="identity_save_btn"):
+            st.session_state["identity_pending_save"] = True
+
+        # Two-step confirmation
+        if st.session_state.get("identity_pending_save", False):
+            st.warning(
+                "Re-pinning this identity. All future analyses will use the updated"
+                " summary. Confirm re-pin?"
+            )
+            if st.button("Confirm Re-pin", key="identity_confirm_btn"):
+                new_identity = CompanyIdentity(
+                    company_name=company_name,
+                    industry=industry,
+                    core_products=[
+                        p.strip() for p in core_products.splitlines() if p.strip()
+                    ],
+                    differentiators=[
+                        d.strip() for d in differentiators.splitlines() if d.strip()
+                    ],
+                    strategic_priorities=[
+                        s.strip()
+                        for s in strategic_priorities.splitlines()
+                        if s.strip()
+                    ],
+                    additional_context=additional_context or None,
+                )
+                approve_identity(new_identity)
+                st.session_state["identity_edit_mode"] = False
+                st.session_state["identity_pending_save"] = False
+                st.success("Identity re-pinned successfully.")
+                st.rerun()
+
+        if col2.button("Cancel", key="identity_cancel_btn"):
+            st.session_state["identity_edit_mode"] = False
+            st.session_state["identity_pending_save"] = False
+            st.rerun()
