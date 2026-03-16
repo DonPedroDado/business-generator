@@ -2,6 +2,7 @@
 
 Exports:
     render_main_area() — blend slider, question form, SSE consumer, stage log display
+    render_report() — renders AnalysisResult dict as full report with charts, citations, warnings
     _compute_blend_preview() — pure function for blend ratio preview math
 """
 
@@ -23,6 +24,49 @@ def _compute_blend_preview(blend_pct: int, k: int = 10) -> tuple[int, int]:
     return est_market, est_internal
 
 
+def render_report(result_dict: dict) -> None:
+    """Render an AnalysisResult dict as a full report.
+
+    Renders in order: warning banners, narrative, Plotly charts, citation panel.
+
+    Args:
+        result_dict: Dict representation of AnalysisResult with keys:
+            narrative (str), sources (list), charts_data (list), warnings (list).
+    """
+    import plotly.graph_objects as go
+    import streamlit as st
+
+    narrative = result_dict.get("narrative", "")
+    sources = result_dict.get("sources", [])
+    charts_data = result_dict.get("charts_data", [])
+    warnings = result_dict.get("warnings", [])
+
+    # Warnings first — yellow banners, prominent
+    for w in warnings:
+        st.warning(w)
+
+    # Narrative
+    st.markdown("## Analysis Report")
+    st.markdown(narrative)
+
+    # Charts
+    if charts_data:
+        st.markdown("## Charts")
+        for chart in charts_data:
+            st.subheader(chart.get("title", "Chart"))
+            fig = go.Figure(chart["data"])
+            st.plotly_chart(fig, width="stretch")  # NOT use_container_width
+
+    # Citation panel — collapsible
+    if sources:
+        with st.expander(f"Sources ({len(sources)} cited)", expanded=False):
+            for i, src in enumerate(sources, 1):
+                excerpt = src.get("excerpt", "")
+                truncated = excerpt[:120] + "..." if len(excerpt) > 120 else excerpt
+                st.markdown(f"**[{i}] {src.get('source_label', src.get('doc_id', '?'))}**")
+                st.caption(truncated)
+
+
 def render_main_area() -> None:
     """Render the main analysis content area.
 
@@ -30,10 +74,11 @@ def render_main_area() -> None:
     - Blend ratio slider with live preview
     - Question input form
     - SSE-driven stage log display while analysis runs
-    - Placeholder for report display (filled in plan 07-05)
+    - Report display after analysis completes
     """
     import streamlit as st
     from business_generator.dashboard.sse_client import stream_analysis
+    from business_generator.dashboard.history_db import save_analysis
 
     st.title("Market Trend Analyzer")
 
@@ -80,6 +125,11 @@ def render_main_area() -> None:
                 blend_ratio=st.session_state["blend_ratio"] / 100.0,
                 stage_log_placeholder=stage_placeholder,
             )
+            save_analysis(
+                question=st.session_state.get("question_input", ""),
+                blend_ratio=st.session_state["blend_ratio"] / 100.0,
+                result_dict=result_dict,
+            )
             st.session_state["last_result"] = result_dict
         except RuntimeError as e:
             st.error(f"Analysis failed: {e}")
@@ -87,8 +137,7 @@ def render_main_area() -> None:
             st.session_state["analysis_running"] = False
         st.rerun()
 
-    # --- Placeholder for report display (plan 07-05 fills this in) ---
+    # --- Report display ---
     if st.session_state.get("last_result"):
         st.divider()
-        st.success("Analysis complete \u2014 see report below.")
-        # render_report() will be added in plan 07-05
+        render_report(st.session_state["last_result"])

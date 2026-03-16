@@ -5,15 +5,18 @@ Provides:
     _translate_error()        -- human-readable error mapping for ingest failures
     render_identity_section() -- company identity display, inline edit, and re-pin
     _identity_fields_from_session() -- assemble CompanyIdentity from session_state
+    render_history_section()  -- Past Analyses collapsible list with View/Re-run/Delete
 """
 
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 
 import streamlit as st
 
+from business_generator.dashboard.history_db import list_analyses, get_analysis, delete_analysis
 from business_generator.identity.store import get_active, approve_identity
 from business_generator.identity.models import CompanyIdentity
 from business_generator.ingestion.manager import ingest, list_ingested_documents, remove_document
@@ -290,3 +293,51 @@ def render_identity_section() -> None:
             st.session_state["identity_edit_mode"] = False
             st.session_state["identity_pending_save"] = False
             st.rerun()
+
+
+# ---------------------------------------------------------------------------
+# Analysis history section
+# ---------------------------------------------------------------------------
+
+
+def render_history_section() -> None:
+    """Render the Past Analyses section in the Streamlit sidebar.
+
+    Provides a collapsible list of completed analyses with View, Re-run, and
+    Delete actions. Loaded from SQLite via history_db.
+
+    Must be called inside ``with st.sidebar:`` from app.py.
+    """
+    with st.expander("Past Analyses", expanded=False):
+        entries = list_analyses(limit=50)
+        if not entries:
+            st.caption("No analyses yet.")
+            return
+        for entry in entries:
+            question_truncated = (
+                entry["question"][:60] + "..."
+                if len(entry["question"]) > 60
+                else entry["question"]
+            )
+            date_str = entry["created_at"][:10]  # ISO date portion
+            blend_pct = int(entry["blend_ratio"] * 100)
+            label = f"{question_truncated} · {date_str} · {blend_pct}% market"
+            st.caption(label)
+            col1, col2, col3 = st.columns(3)
+            if col1.button("View", key=f"hist_view_{entry['id']}"):
+                full = get_analysis(entry["id"])
+                if full:
+                    st.session_state["last_result"] = json.loads(full["result_json"])
+                    st.session_state["blend_ratio"] = int(entry["blend_ratio"] * 100)
+                    st.session_state["loaded_history_id"] = entry["id"]
+                    st.rerun()
+            if col2.button("Re-run", key=f"hist_rerun_{entry['id']}"):
+                full = get_analysis(entry["id"])
+                if full:
+                    st.session_state["question_input"] = full["question"]
+                    st.session_state["blend_ratio"] = int(entry["blend_ratio"] * 100)
+                    st.rerun()
+            if col3.button("Delete", key=f"hist_del_{entry['id']}"):
+                delete_analysis(entry["id"])
+                st.rerun()
+            st.divider()
