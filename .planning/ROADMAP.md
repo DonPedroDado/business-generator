@@ -20,7 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 6: Report Generation + Citation Grounding** - Structured reports with charts, source attribution, and programmatic citation verification (completed 2026-03-15)
 - [x] **Phase 7: Web Dashboard** - Streamlit dashboard exposing the full analysis pipeline with progress feedback and analysis history (completed 2026-03-16)
 - [x] **Phase 8: Python SDK** - Installable Python package with clean public API, full type hints, and Jupyter notebook examples (completed 2026-03-17)
-- [ ] **Phase 9: Dashboard Identity Generation** - Add initial identity generation trigger to the dashboard sidebar so first-time users can proceed from document upload to analysis
+- [x] **Phase 9: Dashboard Identity Generation** - Add initial identity generation trigger to the dashboard sidebar so first-time users can proceed from document upload to analysis (completed 2026-03-17)
 - [ ] **Phase 10: SSE Client Fault Tolerance** - Fix SSE client treating non-fatal per-source fetch failures as fatal errors, restoring graceful degradation in the dashboard
 
 ## Phase Details
@@ -216,5 +216,5 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | 6. Report Generation + Citation Grounding | 5/5 | Complete   | 2026-03-15 |
 | 7. Web Dashboard | 5/5 | Complete   | 2026-03-16 |
 | 8. Python SDK | 4/4 | Complete    | 2026-03-17 |
-| 9. Dashboard Identity Generation | 1/2 | In Progress|  |
+| 9. Dashboard Identity Generation | 2/2 | Complete   | 2026-03-17 |
 | 10. SSE Client Fault Tolerance | 0/? | Pending    | |
