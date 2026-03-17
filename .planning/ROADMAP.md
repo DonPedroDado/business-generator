@@ -20,6 +20,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 6: Report Generation + Citation Grounding** - Structured reports with charts, source attribution, and programmatic citation verification (completed 2026-03-15)
 - [x] **Phase 7: Web Dashboard** - Streamlit dashboard exposing the full analysis pipeline with progress feedback and analysis history (completed 2026-03-16)
 - [x] **Phase 8: Python SDK** - Installable Python package with clean public API, full type hints, and Jupyter notebook examples (completed 2026-03-17)
+- [ ] **Phase 9: Dashboard Identity Generation** - Add initial identity generation trigger to the dashboard sidebar so first-time users can proceed from document upload to analysis
+- [ ] **Phase 10: SSE Client Fault Tolerance** - Fix SSE client treating non-fatal per-source fetch failures as fatal errors, restoring graceful degradation in the dashboard
 
 ## Phase Details
 
@@ -169,20 +171,46 @@ Plans:
 - [ ] 08-03-PLAN.md — Analyzer.analyze() implementation: direct pipeline steps (query_fused + generate_report), asyncio bridge with nest_asyncio Jupyter compat, AsyncAnalyzer subclass
 - [ ] 08-04-PLAN.md — Distribution + examples: examples/hello_world.ipynb, examples/advanced_blend.ipynb, .github/workflows/release.yml tag-triggered Trusted Publishing, human verify checkpoint
 
+### Phase 9: Dashboard Identity Generation
+**Goal**: First-time users can trigger company identity generation from the dashboard sidebar after uploading documents, review the LLM-generated draft, and approve it before analysis begins
+**Depends on**: Phase 7 (dashboard), Phase 2 (identity generator)
+**Requirements**: IDENTITY-01, IDENTITY-02, DASH-04
+**Gap Closure**: Closes INTEGRATION-01 from v1.0 audit — `sidebar.py` never calls `identity.manager.generate_identity()`
+**Success Criteria** (what must be TRUE):
+  1. Dashboard sidebar shows a "Generate Identity" button after documents are uploaded
+  2. Clicking it calls `identity.manager.generate_identity()` and displays the returned draft inline for review
+  3. User can edit all fields and confirm to call `approve_identity()` — same two-step flow as re-pin
+  4. "No identity pinned" state is no longer a dead end on first run
+**Plans**: TBD — run `/gsd:plan-phase 9`
+
+### Phase 10: SSE Client Fault Tolerance
+**Goal**: Dashboard analysis completes successfully when individual market data sources are unavailable or unconfigured, matching the backend pipeline's designed fault-tolerance behavior
+**Depends on**: Phase 7 (dashboard), Phase 4 (market fetchers)
+**Requirements**: DASH-05, SIGNAL-01, SIGNAL-02, SIGNAL-03, SIGNAL-04, SIGNAL-05, SIGNAL-06
+**Gap Closure**: Closes INTEGRATION-02 from v1.0 audit — `sse_client.py:74` raises `RuntimeError` on non-fatal per-source `status == "failed"` events
+**Success Criteria** (what must be TRUE):
+  1. Analysis completes and report renders when 1–5 of 6 fetchers return `failed`
+  2. Per-source failures appear as warning indicators in the stage log (not as fatal errors)
+  3. Only `stage == "error"` (terminal pipeline error) halts the stream with "Analysis failed"
+  4. A user with only yfinance + EDGAR configured (no API keys) can run a full analysis successfully
+**Plans**: TBD — run `/gsd:plan-phase 10`
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10
 
-Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. If parallelizing, Phase 4 can begin after Phase 1 completes.
+Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. If parallelizing, Phase 4 can begin after Phase 1 completes. Phases 9 and 10 are independent gap closure phases — can be executed in parallel.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Document Ingestion | 5/5 | Complete | 2026-03-14 |
 | 2. Company Identity Pin | 3/3 | Complete   | 2026-03-15 |
 | 3. LLM Configuration + SDK API Contract | 3/3 | Complete   | 2026-03-15 |
-| 4. Market Data Fetchers | 5/6 | In Progress|  |
+| 4. Market Data Fetchers | 6/6 | Complete   | 2026-03-15 |
 | 5. Blend Ratio + Score Fusion | 3/3 | Complete   | 2026-03-15 |
 | 6. Report Generation + Citation Grounding | 5/5 | Complete   | 2026-03-15 |
 | 7. Web Dashboard | 5/5 | Complete   | 2026-03-16 |
 | 8. Python SDK | 4/4 | Complete    | 2026-03-17 |
+| 9. Dashboard Identity Generation | 0/? | Pending    | |
+| 10. SSE Client Fault Tolerance | 0/? | Pending    | |

@@ -29,8 +29,8 @@
 
 ### Company Identity
 
-- [x] **IDENTITY-01**: Tool auto-generates a company identity summary from uploaded internal documents after ingestion
-- [x] **IDENTITY-02**: User can review and edit the auto-generated company identity summary before it is pinned
+- [ ] **IDENTITY-01**: Tool auto-generates a company identity summary from uploaded internal documents after ingestion
+- [ ] **IDENTITY-02**: User can review and edit the auto-generated company identity summary before it is pinned
 - [x] **IDENTITY-03**: Company identity summary is injected as an immutable prefix in every LLM prompt, regardless of blend ratio setting
 
 ### Analysis & Report
@@ -45,8 +45,8 @@
 - [x] **DASH-01**: User can access all functionality via a web dashboard (Streamlit)
 - [x] **DASH-02**: Dashboard includes document upload with per-file ingestion progress and error feedback
 - [x] **DASH-03**: Dashboard includes the blend ratio slider that controls retrieval weighting
-- [x] **DASH-04**: Dashboard displays the company identity summary with inline edit capability
-- [x] **DASH-05**: Dashboard renders the complete report with charts and source links
+- [ ] **DASH-04**: Dashboard displays the company identity summary with inline edit capability
+- [ ] **DASH-05**: Dashboard renders the complete report with charts and source links
 
 ### Python SDK
 
@@ -102,20 +102,20 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INGEST-03 | Phase 1 | Complete |
 | INGEST-04 | Phase 1 | Complete |
 | INGEST-05 | Phase 1 | Complete |
-| IDENTITY-01 | Phase 2 | Complete |
-| IDENTITY-02 | Phase 2 | Complete |
+| IDENTITY-01 | Phase 9 (gap closure) | Pending |
+| IDENTITY-02 | Phase 9 (gap closure) | Pending |
 | IDENTITY-03 | Phase 2 | Complete |
 | CONFIG-01 | Phase 3 | Complete |
 | CONFIG-02 | Phase 3 | Complete |
 | CONFIG-03 | Phase 3 | Complete |
 | CONFIG-04 | Phase 3 | Complete |
 | SDK-03 | Phase 3 | Complete |
-| SIGNAL-01 | Phase 4 | Complete |
-| SIGNAL-02 | Phase 4 | Complete |
-| SIGNAL-03 | Phase 4 | Complete |
-| SIGNAL-04 | Phase 4 | Complete |
-| SIGNAL-05 | Phase 4 | Complete |
-| SIGNAL-06 | Phase 4 | Complete |
+| SIGNAL-01 | Phase 10 (gap closure — dashboard path) | Pending |
+| SIGNAL-02 | Phase 10 (gap closure — dashboard path) | Pending |
+| SIGNAL-03 | Phase 10 (gap closure — dashboard path) | Pending |
+| SIGNAL-04 | Phase 10 (gap closure — dashboard path) | Pending |
+| SIGNAL-05 | Phase 10 (gap closure — dashboard path) | Pending |
+| SIGNAL-06 | Phase 10 (gap closure — dashboard path) | Pending |
 | BLEND-01 | Phase 5 | Complete |
 | BLEND-02 | Phase 5 | Complete |
 | REPORT-01 | Phase 6 | Complete |
@@ -125,8 +125,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-01 | Phase 7 | Complete |
 | DASH-02 | Phase 7 | Complete |
 | DASH-03 | Phase 7 | Complete |
-| DASH-04 | Phase 7 | Complete |
-| DASH-05 | Phase 7 | Complete |
+| DASH-04 | Phase 9 (gap closure) | Pending |
+| DASH-05 | Phase 10 (gap closure) | Pending |
 | SDK-01 | Phase 8 | Complete |
 | SDK-02 | Phase 8 | Complete |
 | SDK-04 | Phase 8 | Complete |
@@ -135,6 +135,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 - v1 requirements: 33 total
 - Mapped to phases: 33
 - Unmapped: 0
+- Pending (gap closure): 11 (IDENTITY-01, IDENTITY-02, DASH-04, DASH-05, SIGNAL-01–06)
 
 ---
 *Requirements defined: 2026-03-14*
