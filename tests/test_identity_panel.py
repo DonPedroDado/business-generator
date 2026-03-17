@@ -15,6 +15,7 @@ from unittest.mock import MagicMock, patch, call
 import pytest
 
 from business_generator.identity.models import CompanyIdentity
+from business_generator.identity.pipeline import IdentityStatus, IdentityResult
 
 
 # ---------------------------------------------------------------------------
@@ -229,3 +230,306 @@ def test_pending_save_shows_confirmation_prompt():
     mock_st.warning.assert_called_once()
     warning_msg = mock_st.warning.call_args[0][0]
     assert "confirm" in warning_msg.lower() or "re-pin" in warning_msg.lower()
+
+
+# ---------------------------------------------------------------------------
+# Test 8: Generate button click calls generate_identity (IDENTITY-01)
+# ---------------------------------------------------------------------------
+
+def test_generate_button_calls_generate_identity():
+    """When the generate button is clicked, generate_identity is called once."""
+    mock_st = MagicMock()
+    mock_st.session_state = {}
+    mock_st.columns.return_value = (MagicMock(), MagicMock())
+
+    # st.status context manager mock
+    status_ctx = MagicMock()
+    mock_st.status.return_value.__enter__ = MagicMock(return_value=status_ctx)
+    mock_st.status.return_value.__exit__ = MagicMock(return_value=False)
+
+    # Only the generate button returns True
+    def button_side_effect(*args, **kwargs):
+        return kwargs.get("key") == "identity_generate_btn"
+
+    mock_st.button.side_effect = button_side_effect
+
+    success_result = IdentityResult(
+        status=IdentityStatus.SUCCESS,
+        identity=_make_identity(),
+        source_chunks=["c1"],
+    )
+
+    with (
+        patch("business_generator.dashboard.sidebar.st", mock_st),
+        patch("business_generator.dashboard.sidebar.get_active", return_value=None),
+        patch(
+            "business_generator.dashboard.sidebar.list_ingested_documents",
+            return_value=[{"doc_id": "d1"}],
+        ),
+        patch(
+            "business_generator.dashboard.sidebar.generate_identity",
+            return_value=success_result,
+        ) as mock_generate,
+    ):
+        from business_generator.dashboard.sidebar import render_identity_section
+        render_identity_section()
+
+    mock_generate.assert_called_once()
+
+
+# ---------------------------------------------------------------------------
+# Test 9: Generation failure uses status.update, NOT st.error (IDENTITY-01)
+# ---------------------------------------------------------------------------
+
+def test_generation_failure_uses_status_not_error():
+    """On LLM_ERROR, st.error is NOT called; status context manager gets state='error'."""
+    mock_st = MagicMock()
+    mock_st.session_state = {}
+    mock_st.columns.return_value = (MagicMock(), MagicMock())
+
+    status_ctx = MagicMock()
+    mock_st.status.return_value.__enter__ = MagicMock(return_value=status_ctx)
+    mock_st.status.return_value.__exit__ = MagicMock(return_value=False)
+
+    def button_side_effect(*args, **kwargs):
+        return kwargs.get("key") == "identity_generate_btn"
+
+    mock_st.button.side_effect = button_side_effect
+
+    failure_result = IdentityResult(
+        status=IdentityStatus.LLM_ERROR,
+        error="API timeout",
+    )
+
+    with (
+        patch("business_generator.dashboard.sidebar.st", mock_st),
+        patch("business_generator.dashboard.sidebar.get_active", return_value=None),
+        patch(
+            "business_generator.dashboard.sidebar.list_ingested_documents",
+            return_value=[{"doc_id": "d1"}],
+        ),
+        patch(
+            "business_generator.dashboard.sidebar.generate_identity",
+            return_value=failure_result,
+        ),
+    ):
+        from business_generator.dashboard.sidebar import render_identity_section
+        render_identity_section()
+
+    mock_st.error.assert_not_called()
+    # The status context manager's update should have been called with state="error"
+    status_ctx.update.assert_called_once()
+    call_kwargs = status_ctx.update.call_args[1]
+    assert call_kwargs.get("state") == "error"
+
+
+# ---------------------------------------------------------------------------
+# Test 10: Successful generation enters edit mode (IDENTITY-02)
+# ---------------------------------------------------------------------------
+
+def test_generation_success_enters_edit_mode():
+    """After successful generation, identity_edit_mode is True and session fields populated."""
+    mock_st = MagicMock()
+    mock_st.session_state = {}
+    mock_st.columns.return_value = (MagicMock(), MagicMock())
+
+    status_ctx = MagicMock()
+    mock_st.status.return_value.__enter__ = MagicMock(return_value=status_ctx)
+    mock_st.status.return_value.__exit__ = MagicMock(return_value=False)
+
+    def button_side_effect(*args, **kwargs):
+        return kwargs.get("key") == "identity_generate_btn"
+
+    mock_st.button.side_effect = button_side_effect
+
+    success_result = IdentityResult(
+        status=IdentityStatus.SUCCESS,
+        identity=_make_identity(),
+        source_chunks=["c1"],
+    )
+
+    with (
+        patch("business_generator.dashboard.sidebar.st", mock_st),
+        patch("business_generator.dashboard.sidebar.get_active", return_value=None),
+        patch(
+            "business_generator.dashboard.sidebar.list_ingested_documents",
+            return_value=[{"doc_id": "d1"}],
+        ),
+        patch(
+            "business_generator.dashboard.sidebar.generate_identity",
+            return_value=success_result,
+        ),
+    ):
+        from business_generator.dashboard.sidebar import render_identity_section
+        render_identity_section()
+
+    assert mock_st.session_state.get("identity_edit_mode") is True
+    assert mock_st.session_state.get("ie_company_name") == "Acme Corp"
+
+
+# ---------------------------------------------------------------------------
+# Test 11: First-time approve pins the identity and exits edit mode (IDENTITY-02)
+# ---------------------------------------------------------------------------
+
+def test_first_time_approve_pins_identity():
+    """Clicking confirm on first-time pin calls approve_identity and exits edit mode."""
+    identity = _make_identity()
+
+    mock_st = MagicMock()
+    mock_st.session_state = {
+        "identity_edit_mode": True,
+        "_ie_is_first_pin": True,
+        "identity_pending_save": True,
+        "ie_company_name": identity.company_name,
+        "ie_industry": identity.industry,
+        "ie_core_products": "\n".join(identity.core_products),
+        "ie_differentiators": "\n".join(identity.differentiators),
+        "ie_strategic_priorities": "\n".join(identity.strategic_priorities),
+        "ie_additional_context": identity.additional_context or "",
+        "_ie_orig_identity": identity,
+    }
+    mock_st.columns.return_value = (MagicMock(), MagicMock())
+    mock_st.text_input.return_value = identity.company_name
+    mock_st.text_area.return_value = ""
+
+    def button_side_effect(*args, **kwargs):
+        return kwargs.get("key") == "identity_confirm_btn"
+
+    mock_st.button.side_effect = button_side_effect
+
+    approve_result = IdentityResult(
+        status=IdentityStatus.SUCCESS,
+        identity=identity,
+    )
+
+    with (
+        patch("business_generator.dashboard.sidebar.st", mock_st),
+        patch("business_generator.dashboard.sidebar.get_active", return_value=None),
+        patch(
+            "business_generator.dashboard.sidebar.list_ingested_documents",
+            return_value=[],
+        ),
+        patch(
+            "business_generator.dashboard.sidebar.approve_identity",
+            return_value=approve_result,
+        ) as mock_approve,
+    ):
+        from business_generator.dashboard.sidebar import render_identity_section
+        render_identity_section()
+
+    mock_approve.assert_called_once()
+    assert mock_st.session_state.get("identity_edit_mode") is False
+
+
+# ---------------------------------------------------------------------------
+# Test 12: Generate button disabled when no documents (DASH-04)
+# ---------------------------------------------------------------------------
+
+def test_generate_button_disabled_when_no_docs():
+    """Generate button is rendered with disabled=True when no documents are ingested."""
+    mock_st = MagicMock()
+    mock_st.session_state = {}
+    mock_st.columns.return_value = (MagicMock(), MagicMock())
+    mock_st.button.return_value = False
+
+    with (
+        patch("business_generator.dashboard.sidebar.st", mock_st),
+        patch("business_generator.dashboard.sidebar.get_active", return_value=None),
+        patch(
+            "business_generator.dashboard.sidebar.list_ingested_documents",
+            return_value=[],
+        ),
+    ):
+        from business_generator.dashboard.sidebar import render_identity_section
+        render_identity_section()
+
+    # Find the generate button call and verify it had disabled=True
+    generate_calls = [
+        c for c in mock_st.button.call_args_list
+        if c[1].get("key") == "identity_generate_btn"
+    ]
+    assert len(generate_calls) == 1
+    assert generate_calls[0][1].get("disabled") is True
+
+
+# ---------------------------------------------------------------------------
+# Test 13: Generate button enabled when documents are present (DASH-04)
+# ---------------------------------------------------------------------------
+
+def test_generate_button_enabled_when_docs_present():
+    """Generate button is rendered with disabled=False when documents are ingested."""
+    mock_st = MagicMock()
+    mock_st.session_state = {}
+    mock_st.columns.return_value = (MagicMock(), MagicMock())
+    mock_st.button.return_value = False
+
+    with (
+        patch("business_generator.dashboard.sidebar.st", mock_st),
+        patch("business_generator.dashboard.sidebar.get_active", return_value=None),
+        patch(
+            "business_generator.dashboard.sidebar.list_ingested_documents",
+            return_value=[{"doc_id": "d1"}],
+        ),
+    ):
+        from business_generator.dashboard.sidebar import render_identity_section
+        render_identity_section()
+
+    generate_calls = [
+        c for c in mock_st.button.call_args_list
+        if c[1].get("key") == "identity_generate_btn"
+    ]
+    assert len(generate_calls) == 1
+    assert generate_calls[0][1].get("disabled") is False
+
+
+# ---------------------------------------------------------------------------
+# Test 14: Diff shown in expander on re-generation (DASH-04)
+# ---------------------------------------------------------------------------
+
+def test_regen_diff_shown_in_expander():
+    """During re-gen review, st.expander is called with 'changes' and st.code is called."""
+    identity = _make_identity()
+    diff_text = "--- old\n+++ new\n@@ -1 +1 @@\n-old line\n+new line"
+
+    mock_st = MagicMock()
+    mock_st.session_state = {
+        "identity_edit_mode": True,
+        "_ie_is_first_pin": False,
+        "_ie_generation_diff": diff_text,
+        "identity_pending_save": False,
+        "ie_company_name": identity.company_name,
+        "ie_industry": identity.industry,
+        "ie_core_products": "\n".join(identity.core_products),
+        "ie_differentiators": "\n".join(identity.differentiators),
+        "ie_strategic_priorities": "\n".join(identity.strategic_priorities),
+        "ie_additional_context": identity.additional_context or "",
+        "_ie_orig_identity": identity,
+    }
+    mock_st.columns.return_value = (MagicMock(), MagicMock())
+    mock_st.button.return_value = False
+    mock_st.text_input.return_value = identity.company_name
+    mock_st.text_area.return_value = ""
+
+    # expander context manager
+    expander_ctx = MagicMock()
+    mock_st.expander.return_value.__enter__ = MagicMock(return_value=expander_ctx)
+    mock_st.expander.return_value.__exit__ = MagicMock(return_value=False)
+
+    with (
+        patch("business_generator.dashboard.sidebar.st", mock_st),
+        patch("business_generator.dashboard.sidebar.get_active", return_value=None),
+        patch(
+            "business_generator.dashboard.sidebar.list_ingested_documents",
+            return_value=[],
+        ),
+    ):
+        from business_generator.dashboard.sidebar import render_identity_section
+        render_identity_section()
+
+    # st.expander should be called with a label containing "changes"
+    expander_calls = mock_st.expander.call_args_list
+    assert any(
+        "changes" in str(c).lower() for c in expander_calls
+    ), f"Expected expander call with 'changes', got: {expander_calls}"
+    # st.code should be called (to show the diff)
+    mock_st.code.assert_called()
