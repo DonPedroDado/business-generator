@@ -185,4 +185,4 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | 5. Blend Ratio + Score Fusion | 3/3 | Complete   | 2026-03-15 |
 | 6. Report Generation + Citation Grounding | 5/5 | Complete   | 2026-03-15 |
 | 7. Web Dashboard | 5/5 | Complete   | 2026-03-16 |
-| 8. Python SDK | 0/4 | Not started | - |
+| 8. Python SDK | 1/4 | In Progress|  |

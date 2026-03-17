@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Phase 8 context gathered
-last_updated: "2026-03-16T20:29:23.534Z"
+stopped_at: "Completed 08-python-sdk plan 02: SDK re-exports and PyPI packaging"
+last_updated: "2026-03-17T13:47:53.992Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
   completed_phases: 7
-  total_plans: 30
-  completed_plans: 30
+  total_plans: 34
+  completed_plans: 31
   percent: 15
 ---
 
@@ -77,6 +77,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 07-web-dashboard P03 | 4 | 1 tasks | 2 files |
 | Phase 07-web-dashboard P05 | 525656 | 1 tasks | 3 files |
 | Phase 07-web-dashboard P05 | 30 | 2 tasks | 3 files |
+| Phase 08-python-sdk P02 | 5min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -172,6 +173,8 @@ Recent decisions affecting current work:
 - [Phase 07-web-dashboard]: [Phase 07-05]: render_report uses go.Figure(chart_spec_data_dict) with width='stretch' (not use_container_width — deprecated in Streamlit 1.32)
 - [Phase 07-05]: save_analysis called inside render_main_area after successful stream — avoids double-save when user clicks View from history
 - [Phase 07-05]: render_report uses go.Figure(chart_spec_data_dict) with width='stretch' (not use_container_width — deprecated in Streamlit 1.32)
+- [Phase 08-02]: AsyncAnalyzer import guarded with try/except ImportError — Plan 03 adds it to analyzer.py; guard removed then
+- [Phase 08-02]: nest_asyncio is a runtime dep (not optional) — Jupyter is first-class use case; avoids extra install friction
 
 ### Pending Todos
 
@@ -185,6 +188,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-16T20:29:23.530Z
-Stopped at: Phase 8 context gathered
-Resume file: .planning/phases/08-python-sdk/08-CONTEXT.md
+Last session: 2026-03-17T13:47:53.988Z
+Stopped at: Completed 08-python-sdk plan 02: SDK re-exports and PyPI packaging
+Resume file: None

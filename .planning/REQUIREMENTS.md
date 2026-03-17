@@ -50,8 +50,8 @@
 
 ### Python SDK
 
-- [ ] **SDK-01**: Developer can install the tool as a Python package via pip
-- [ ] **SDK-02**: SDK exposes a structured result object (not raw strings) for analysis queries, enabling downstream programmatic use
+- [x] **SDK-01**: Developer can install the tool as a Python package via pip
+- [x] **SDK-02**: SDK exposes a structured result object (not raw strings) for analysis queries, enabling downstream programmatic use
 - [x] **SDK-03**: SDK has a documented public API contract designed before implementation
 - [ ] **SDK-04**: Developer can run the full analysis pipeline programmatically (ingest → fetch → blend → report)
 
@@ -127,8 +127,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-03 | Phase 7 | Complete |
 | DASH-04 | Phase 7 | Complete |
 | DASH-05 | Phase 7 | Complete |
-| SDK-01 | Phase 8 | Pending |
-| SDK-02 | Phase 8 | Pending |
+| SDK-01 | Phase 8 | Complete |
+| SDK-02 | Phase 8 | Complete |
 | SDK-04 | Phase 8 | Pending |
 
 **Coverage:**
