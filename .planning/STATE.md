@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-03-17T13:49:46.996Z"
+stopped_at: Completed 08-03-PLAN.md
+last_updated: "2026-03-17T13:56:55.391Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 8
   completed_phases: 7
   total_plans: 34
-  completed_plans: 32
+  completed_plans: 33
   percent: 15
 ---
 
@@ -79,6 +79,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 07-web-dashboard P05 | 30 | 2 tasks | 3 files |
 | Phase 08-python-sdk P02 | 5min | 2 tasks | 3 files |
 | Phase 08-python-sdk P01 | 8 | 2 tasks | 3 files |
+| Phase 08-python-sdk P03 | 3min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -178,6 +179,9 @@ Recent decisions affecting current work:
 - [Phase 08-02]: nest_asyncio is a runtime dep (not optional) — Jupyter is first-class use case; avoids extra install friction
 - [Phase 08-01]: Wave 0 stubs use xfail(strict=False) for unimplemented features so files are collectable before Plan 03 ships AsyncAnalyzer
 - [Phase 08-01]: Imperative pytest.skip() inside test body for Ollama integration — probe does not run at collection time
+- [Phase 08-03]: analyze() uses asyncio.iscoroutine() check — mocks return AnalysisResult directly; real calls return coroutine requiring asyncio.run()
+- [Phase 08-03]: fetch_all() not used in _run_pipeline — actual signature requires fetchers list; per-source loop chosen to match pipeline_runner.py
+- [Phase 08-03]: AsyncAnalyzer try/except guard removed from __init__.py — Plan 03 ships AsyncAnalyzer directly
 
 ### Pending Todos
 
@@ -191,6 +195,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-17T13:49:46.993Z
-Stopped at: Completed 08-01-PLAN.md
+Last session: 2026-03-17T13:56:55.387Z
+Stopped at: Completed 08-03-PLAN.md
 Resume file: None
