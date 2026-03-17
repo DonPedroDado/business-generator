@@ -197,7 +197,10 @@ Plans:
   2. Per-source failures appear as warning indicators in the stage log (not as fatal errors)
   3. Only `stage == "error"` (terminal pipeline error) halts the stream with "Analysis failed"
   4. A user with only yfinance + EDGAR configured (no API keys) can run a full analysis successfully
-**Plans**: TBD — run `/gsd:plan-phase 10`
+**Plans**: 1 plan
+
+Plans:
+- [ ] 10-01-PLAN.md — TDD: write 5 RED tests then apply 2-line fix to sse_client.py (abort condition + incomplete stream guard)
 
 ## Progress
 
@@ -217,4 +220,4 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | 7. Web Dashboard | 5/5 | Complete   | 2026-03-16 |
 | 8. Python SDK | 4/4 | Complete    | 2026-03-17 |
 | 9. Dashboard Identity Generation | 2/2 | Complete   | 2026-03-17 |
-| 10. SSE Client Fault Tolerance | 0/? | Pending    | |
+| 10. SSE Client Fault Tolerance | 0/1 | Pending    | |
