@@ -29,8 +29,8 @@
 
 ### Company Identity
 
-- [ ] **IDENTITY-01**: Tool auto-generates a company identity summary from uploaded internal documents after ingestion
-- [ ] **IDENTITY-02**: User can review and edit the auto-generated company identity summary before it is pinned
+- [x] **IDENTITY-01**: Tool auto-generates a company identity summary from uploaded internal documents after ingestion
+- [x] **IDENTITY-02**: User can review and edit the auto-generated company identity summary before it is pinned
 - [x] **IDENTITY-03**: Company identity summary is injected as an immutable prefix in every LLM prompt, regardless of blend ratio setting
 
 ### Analysis & Report
@@ -45,7 +45,7 @@
 - [x] **DASH-01**: User can access all functionality via a web dashboard (Streamlit)
 - [x] **DASH-02**: Dashboard includes document upload with per-file ingestion progress and error feedback
 - [x] **DASH-03**: Dashboard includes the blend ratio slider that controls retrieval weighting
-- [ ] **DASH-04**: Dashboard displays the company identity summary with inline edit capability
+- [x] **DASH-04**: Dashboard displays the company identity summary with inline edit capability
 - [ ] **DASH-05**: Dashboard renders the complete report with charts and source links
 
 ### Python SDK
@@ -102,8 +102,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INGEST-03 | Phase 1 | Complete |
 | INGEST-04 | Phase 1 | Complete |
 | INGEST-05 | Phase 1 | Complete |
-| IDENTITY-01 | Phase 9 (gap closure) | Pending |
-| IDENTITY-02 | Phase 9 (gap closure) | Pending |
+| IDENTITY-01 | Phase 9 (gap closure) | Complete |
+| IDENTITY-02 | Phase 9 (gap closure) | Complete |
 | IDENTITY-03 | Phase 2 | Complete |
 | CONFIG-01 | Phase 3 | Complete |
 | CONFIG-02 | Phase 3 | Complete |
@@ -125,7 +125,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-01 | Phase 7 | Complete |
 | DASH-02 | Phase 7 | Complete |
 | DASH-03 | Phase 7 | Complete |
-| DASH-04 | Phase 9 (gap closure) | Pending |
+| DASH-04 | Phase 9 (gap closure) | Complete |
 | DASH-05 | Phase 10 (gap closure) | Pending |
 | SDK-01 | Phase 8 | Complete |
 | SDK-02 | Phase 8 | Complete |
