@@ -5,6 +5,15 @@ build-backend = "hatchling.build"
 [project]
 name = "business-generator"
 version = "0.1.0"
+description = "Local-first market intelligence tool with LLM-backed analysis"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+]
 requires-python = ">=3.11"
 dependencies = [
     "chromadb==1.5.5",
@@ -26,13 +35,20 @@ dependencies = [
     "aiosqlite",
     "yfinance",
     "plotly>=5.0",
+    "nest_asyncio",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest",
     "pytest-asyncio",
+    "build",
+    "twine",
 ]
+
+[project.urls]
+Homepage = "https://github.com/OWNER/business-generator"
+Repository = "https://github.com/OWNER/business-generator"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/business_generator"]
