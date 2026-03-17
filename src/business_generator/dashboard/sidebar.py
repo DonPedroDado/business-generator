@@ -18,6 +18,8 @@ import streamlit as st
 
 from business_generator.dashboard.history_db import list_analyses, get_analysis, delete_analysis
 from business_generator.identity.store import get_active, approve_identity
+from business_generator.identity.manager import generate_identity, compute_diff
+from business_generator.identity.pipeline import IdentityStatus
 from business_generator.identity.models import CompanyIdentity
 from business_generator.ingestion.manager import ingest, list_ingested_documents, remove_document
 from business_generator.ingestion.pipeline import IngestStatus
@@ -210,8 +212,50 @@ def render_identity_section() -> None:
     st.header("Company Identity")
     identity = get_active()
 
-    if identity is None:
-        st.info("No company identity pinned yet. Upload documents first.")
+    # When identity_edit_mode is True (set after generation or Edit Identity click),
+    # jump directly to edit mode — even if get_active() still returns None.
+    if st.session_state.get("identity_edit_mode", False):
+        pass  # fall through to the else branch below
+
+    elif identity is None:
+        # Guard: require at least one indexed document
+        has_docs = len(list_ingested_documents()) > 0
+        is_generating = st.session_state.get("identity_generating", False)
+
+        clicked = st.button(
+            "Generate Identity",
+            key="identity_generate_btn",
+            disabled=(not has_docs) or is_generating,
+            help="Upload documents first" if not has_docs else None,
+        )
+
+        if clicked and not is_generating:
+            st.session_state["identity_generating"] = True
+            with st.status("Generating company identity...") as status:
+                result = generate_identity()
+                if result.status == IdentityStatus.SUCCESS:
+                    # Pre-populate edit fields from generated draft
+                    st.session_state["ie_company_name"]          = result.identity.company_name
+                    st.session_state["ie_industry"]              = result.identity.industry
+                    st.session_state["ie_core_products"]         = "\n".join(result.identity.core_products)
+                    st.session_state["ie_differentiators"]       = "\n".join(result.identity.differentiators)
+                    st.session_state["ie_strategic_priorities"]  = "\n".join(result.identity.strategic_priorities)
+                    st.session_state["ie_additional_context"]    = result.identity.additional_context or ""
+                    st.session_state["_ie_source_chunks"]        = result.source_chunks
+                    st.session_state["_ie_is_first_pin"]         = True
+                    st.session_state["_ie_generation_diff"]      = ""   # no old identity to diff
+                    st.session_state["identity_edit_mode"]       = True
+                    st.session_state["identity_generating"]      = False
+                    status.update(label="\u2714 Identity generated", state="complete")
+                else:
+                    st.session_state["identity_generating"] = False
+                    status.update(
+                        label=f"\u2717 Generation failed: {result.error}",
+                        state="error",
+                    )
+            # Rerun only on success, after status.update() has completed
+            if st.session_state.get("identity_edit_mode"):
+                st.rerun()
         return
 
     if not st.session_state.get("identity_edit_mode", False):
@@ -240,6 +284,19 @@ def render_identity_section() -> None:
 
     else:
         # --- EDIT MODE ---
+        # AI-generated draft caption (shown when coming from generation flow)
+        if st.session_state.get("_ie_is_first_pin") or st.session_state.get("_ie_generation_diff") is not None:
+            st.caption("AI-generated draft. Review all fields before pinning.")
+
+        # Diff expander for re-gen case (not shown for first-time users)
+        generation_diff = st.session_state.get("_ie_generation_diff")
+        if generation_diff is not None and not st.session_state.get("_ie_is_first_pin", False):
+            with st.expander("View changes (old \u2192 new)", expanded=False):
+                if generation_diff:
+                    st.code(generation_diff)
+                else:
+                    st.info("No changes from prior version")
+
         st.caption("Edit fields below. One item per line for list fields.")
         company_name = st.text_input("Company Name", key="ie_company_name")
         industry = st.text_input("Industry", key="ie_industry")
@@ -256,17 +313,24 @@ def render_identity_section() -> None:
             "Additional Context", key="ie_additional_context", height=100
         )
 
+        # Context-sensitive button labels
+        is_first = st.session_state.get("_ie_is_first_pin", False)
+        save_label    = "Approve & Pin" if is_first else "Save & Re-pin"
+        confirm_label = "Confirm Pin"   if is_first else "Confirm Re-pin"
+
         col1, col2 = st.columns(2)
-        if col1.button("Save & Re-pin", key="identity_save_btn"):
+        if col1.button(save_label, key="identity_save_btn"):
             st.session_state["identity_pending_save"] = True
 
         # Two-step confirmation
         if st.session_state.get("identity_pending_save", False):
             st.warning(
+                "Pinning this identity. All future analyses will use this summary."
+                " Confirm?" if is_first else
                 "Re-pinning this identity. All future analyses will use the updated"
                 " summary. Confirm re-pin?"
             )
-            if st.button("Confirm Re-pin", key="identity_confirm_btn"):
+            if st.button(confirm_label, key="identity_confirm_btn"):
                 new_identity = CompanyIdentity(
                     company_name=company_name,
                     industry=industry,
@@ -283,7 +347,10 @@ def render_identity_section() -> None:
                     ],
                     additional_context=additional_context or None,
                 )
-                approve_identity(new_identity)
+                source_chunks = st.session_state.pop("_ie_source_chunks", None)
+                approve_identity(new_identity, source_chunks)
+                st.session_state.pop("_ie_is_first_pin", None)
+                st.session_state.pop("_ie_generation_diff", None)
                 st.session_state["identity_edit_mode"] = False
                 st.session_state["identity_pending_save"] = False
                 st.success("Identity re-pinned successfully.")
@@ -292,6 +359,10 @@ def render_identity_section() -> None:
         if col2.button("Cancel", key="identity_cancel_btn"):
             st.session_state["identity_edit_mode"] = False
             st.session_state["identity_pending_save"] = False
+            st.session_state.pop("_ie_is_first_pin", None)
+            st.session_state.pop("_ie_generation_diff", None)
+            st.session_state.pop("_ie_source_chunks", None)
+            st.session_state.pop("identity_generating", None)
             st.rerun()
 
 

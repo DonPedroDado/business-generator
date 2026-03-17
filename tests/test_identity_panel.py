@@ -37,25 +37,32 @@ def _make_identity(**overrides) -> CompanyIdentity:
 
 
 # ---------------------------------------------------------------------------
-# Test 1: get_active() returning None -> info message shown (not an error)
+# Test 1: get_active() returning None -> Generate Identity button shown (not an error)
 # ---------------------------------------------------------------------------
 
 def test_no_identity_shows_info_message():
-    """When no identity is pinned, an info message is shown (not st.error)."""
+    """When no identity is pinned, a Generate Identity button is shown (not st.error)."""
     mock_st = MagicMock()
     mock_st.session_state = {}
+    mock_st.button.return_value = False
 
     with (
         patch("business_generator.dashboard.sidebar.st", mock_st),
         patch("business_generator.dashboard.sidebar.get_active", return_value=None),
+        patch(
+            "business_generator.dashboard.sidebar.list_ingested_documents",
+            return_value=[],
+        ),
     ):
         from business_generator.dashboard.sidebar import render_identity_section
         render_identity_section()
 
-    # st.info should have been called
-    mock_st.info.assert_called_once()
-    info_msg = mock_st.info.call_args[0][0]
-    assert "upload" in info_msg.lower() or "no company" in info_msg.lower()
+    # Generate Identity button should have been rendered
+    generate_calls = [
+        c for c in mock_st.button.call_args_list
+        if c[1].get("key") == "identity_generate_btn"
+    ]
+    assert len(generate_calls) == 1
 
     # st.error must NOT have been called
     mock_st.error.assert_not_called()
@@ -390,7 +397,12 @@ def test_first_time_approve_pins_identity():
     }
     mock_st.columns.return_value = (MagicMock(), MagicMock())
     mock_st.text_input.return_value = identity.company_name
-    mock_st.text_area.return_value = ""
+
+    def text_area_side_effect(*args, **kwargs):
+        key = kwargs.get("key", "")
+        return mock_st.session_state.get(key, "Widget A\nWidget B")
+
+    mock_st.text_area.side_effect = text_area_side_effect
 
     def button_side_effect(*args, **kwargs):
         return kwargs.get("key") == "identity_confirm_btn"
