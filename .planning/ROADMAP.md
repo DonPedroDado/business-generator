@@ -181,7 +181,11 @@ Plans:
   2. Clicking it calls `identity.manager.generate_identity()` and displays the returned draft inline for review
   3. User can edit all fields and confirm to call `approve_identity()` — same two-step flow as re-pin
   4. "No identity pinned" state is no longer a dead end on first run
-**Plans**: TBD — run `/gsd:plan-phase 9`
+**Plans**: 2 plans
+
+Plans:
+- [ ] 09-01-PLAN.md — TDD Wave 0: 7 RED test stubs for identity generation flow
+- [ ] 09-02-PLAN.md — Implementation: generate-then-edit flow in sidebar.py + human verify
 
 ### Phase 10: SSE Client Fault Tolerance
 **Goal**: Dashboard analysis completes successfully when individual market data sources are unavailable or unconfigured, matching the backend pipeline's designed fault-tolerance behavior
