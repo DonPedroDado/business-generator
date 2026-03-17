@@ -75,8 +75,20 @@ def test_analyzer_default_values():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "Phase 8 Plan 03 replaced the NotImplementedError stub with a real implementation. "
+        "This test is now permanently expected to fail — it verifies the OLD stub contract."
+    ),
+)
 def test_analyze_raises_not_implemented():
-    """analyzer.analyze('question') raises NotImplementedError (stub body)."""
+    """analyzer.analyze('question') raises NotImplementedError (stub body).
+
+    XFAIL(strict=True): Phase 8 implementation replaced the stub. This test is
+    retained as a tombstone to document the contract change — it is expected to
+    fail now that analyze() delegates to _run_pipeline() instead of raising.
+    """
     analyzer = Analyzer(provider="openai", api_key="sk-test", model="gpt-4o")
     with pytest.raises(NotImplementedError):
         analyzer.analyze("What are the market trends for this company?")
