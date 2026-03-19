@@ -46,7 +46,7 @@
 - [x] **DASH-02**: Dashboard includes document upload with per-file ingestion progress and error feedback
 - [x] **DASH-03**: Dashboard includes the blend ratio slider that controls retrieval weighting
 - [x] **DASH-04**: Dashboard displays the company identity summary with inline edit capability
-- [ ] **DASH-05**: Dashboard renders the complete report with charts and source links
+- [x] **DASH-05**: Dashboard renders the complete report with charts and source links
 
 ### Python SDK
 
@@ -110,12 +110,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CONFIG-03 | Phase 3 | Complete |
 | CONFIG-04 | Phase 3 | Complete |
 | SDK-03 | Phase 3 | Complete |
-| SIGNAL-01 | Phase 10 (gap closure — dashboard path) | Pending |
-| SIGNAL-02 | Phase 10 (gap closure — dashboard path) | Pending |
-| SIGNAL-03 | Phase 10 (gap closure — dashboard path) | Pending |
-| SIGNAL-04 | Phase 10 (gap closure — dashboard path) | Pending |
-| SIGNAL-05 | Phase 10 (gap closure — dashboard path) | Pending |
-| SIGNAL-06 | Phase 10 (gap closure — dashboard path) | Pending |
+| SIGNAL-01 | Phase 10 (gap closure — dashboard path) | Complete |
+| SIGNAL-02 | Phase 10 (gap closure — dashboard path) | Complete |
+| SIGNAL-03 | Phase 10 (gap closure — dashboard path) | Complete |
+| SIGNAL-04 | Phase 10 (gap closure — dashboard path) | Complete |
+| SIGNAL-05 | Phase 10 (gap closure — dashboard path) | Complete |
+| SIGNAL-06 | Phase 10 (gap closure — dashboard path) | Complete |
 | BLEND-01 | Phase 5 | Complete |
 | BLEND-02 | Phase 5 | Complete |
 | REPORT-01 | Phase 6 | Complete |
@@ -126,7 +126,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-02 | Phase 7 | Complete |
 | DASH-03 | Phase 7 | Complete |
 | DASH-04 | Phase 9 (gap closure) | Complete |
-| DASH-05 | Phase 10 (gap closure) | Pending |
+| DASH-05 | Phase 10 (gap closure) | Complete |
 | SDK-01 | Phase 8 | Complete |
 | SDK-02 | Phase 8 | Complete |
 | SDK-04 | Phase 8 | Complete |
