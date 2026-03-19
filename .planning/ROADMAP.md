@@ -213,7 +213,10 @@ Plans:
   2. The "Run Analysis" button in `main_area.py` is disabled (with tooltip "Pin a company identity first") when `get_active()` returns `None`
   3. A user who ingests documents and immediately attempts analysis sees a clear disabled button — no mid-pipeline RuntimeError
   4. Unit tests cover both new behaviors
-**Plans**: TBD — run `/gsd:plan-phase 11`
+**Plans**: 1 plan
+
+Plans:
+- [ ] 11-01-PLAN.md — URL crawl UI (sidebar.py) + Run Analysis identity guard (main_area.py) with TDD stubs
 
 ## Progress
 
@@ -234,4 +237,4 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | 8. Python SDK | 4/4 | Complete    | 2026-03-17 |
 | 9. Dashboard Identity Generation | 2/2 | Complete   | 2026-03-17 |
 | 10. SSE Client Fault Tolerance | 1/1 | Complete    | 2026-03-19 |
-| 11. Dashboard UX Gap Closure | 0/? | Pending    | |
+| 11. Dashboard UX Gap Closure | 0/1 | Pending    | |
