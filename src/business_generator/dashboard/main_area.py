@@ -8,6 +8,8 @@ Exports:
 
 from __future__ import annotations
 
+from business_generator.identity.store import get_active
+
 
 def _compute_blend_preview(blend_pct: int, k: int = 10) -> tuple[int, int]:
     """Compute estimated market and internal chunk counts from a blend percentage.
@@ -107,8 +109,17 @@ def render_main_area() -> None:
         placeholder="e.g. Should we expand into Southeast Asia in 2026?",
     )
 
-    submit_disabled = st.session_state.get("analysis_running", False)
-    submitted = st.button("Run Analysis", disabled=submit_disabled, type="primary")
+    analysis_running = st.session_state.get("analysis_running", False)
+    no_identity = get_active() is None
+    submit_disabled = analysis_running or no_identity
+    submit_help = "Pin a company identity first" if no_identity else None
+    submitted = st.button(
+        "Run Analysis",
+        key="run_analysis_btn",
+        disabled=submit_disabled,
+        type="primary",
+        help=submit_help,
+    )
 
     if submitted and question.strip():
         st.session_state["analysis_running"] = True

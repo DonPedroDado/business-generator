@@ -48,42 +48,46 @@ def _call_render_main_area(mock_st: MagicMock, get_active_return) -> None:
     """
     Patch sys.modules so deferred imports inside render_main_area() resolve to
     mocks, then call render_main_area().
+
+    render_main_area() does deferred imports inside the function body:
+        import streamlit as st
+        from business_generator.dashboard.sse_client import stream_analysis
+        from business_generator.dashboard.history_db import save_analysis
+
+    We patch sys.modules for streamlit and create fake module objects for
+    sse_client and history_db so those from-imports resolve to our mocks.
+
+    main_area also has a module-level import:
+        from business_generator.identity.store import get_active
+
+    We patch that name directly on the module object AFTER import so the
+    function body sees the mock when calling get_active().
     """
+    import importlib
     mock_stream = MagicMock()
     mock_save = MagicMock()
     mock_go = MagicMock()
+
+    # Build mock module objects for the deferred from-imports
+    mock_sse_client_mod = MagicMock()
+    mock_sse_client_mod.stream_analysis = mock_stream
+    mock_history_db_mod = MagicMock()
+    mock_history_db_mod.save_analysis = mock_save
 
     sys_modules_patch = {
         "streamlit": mock_st,
         "plotly": MagicMock(),
         "plotly.graph_objects": mock_go,
+        "business_generator.dashboard.sse_client": mock_sse_client_mod,
+        "business_generator.dashboard.history_db": mock_history_db_mod,
     }
 
-    with (
-        patch.dict("sys.modules", sys_modules_patch),
-        patch(
-            "business_generator.dashboard.main_area.get_active",
-            return_value=get_active_return,
-        ),
-        patch(
-            "business_generator.dashboard.sse_client.stream_analysis",
-            mock_stream,
-        ),
-        patch(
-            "business_generator.dashboard.history_db.save_analysis",
-            mock_save,
-        ),
-        patch(
-            "business_generator.dashboard.main_area.stream_analysis",
-            mock_stream,
-        ),
-        patch(
-            "business_generator.dashboard.main_area.save_analysis",
-            mock_save,
-        ),
-    ):
+    with patch.dict("sys.modules", sys_modules_patch):
         from business_generator.dashboard import main_area
-        main_area.render_main_area()
+        # Patch get_active directly on the already-imported module object
+        # so the function body's call to get_active() hits our mock
+        with patch.object(main_area, "get_active", return_value=get_active_return):
+            main_area.render_main_area()
 
 
 # ---------------------------------------------------------------------------
@@ -155,34 +159,28 @@ def test_button_disabled_when_analysis_running():
     mock_st = _make_mock_st({"analysis_running": True})
 
     # analysis_running=True will trigger the SSE streaming block; make stream
-    # raise immediately so we don't enter a real network call
+    # raise RuntimeError immediately so we don't enter a real network call
     mock_stream = MagicMock(side_effect=RuntimeError("stream abort in test"))
     mock_save = MagicMock()
     mock_go = MagicMock()
+
+    mock_sse_client_mod = MagicMock()
+    mock_sse_client_mod.stream_analysis = mock_stream
+    mock_history_db_mod = MagicMock()
+    mock_history_db_mod.save_analysis = mock_save
 
     sys_modules_patch = {
         "streamlit": mock_st,
         "plotly": MagicMock(),
         "plotly.graph_objects": mock_go,
+        "business_generator.dashboard.sse_client": mock_sse_client_mod,
+        "business_generator.dashboard.history_db": mock_history_db_mod,
     }
 
-    with (
-        patch.dict("sys.modules", sys_modules_patch),
-        patch(
-            "business_generator.dashboard.main_area.get_active",
-            return_value=_make_identity(),
-        ),
-        patch(
-            "business_generator.dashboard.main_area.stream_analysis",
-            mock_stream,
-        ),
-        patch(
-            "business_generator.dashboard.main_area.save_analysis",
-            mock_save,
-        ),
-    ):
+    with patch.dict("sys.modules", sys_modules_patch):
         from business_generator.dashboard import main_area
-        main_area.render_main_area()
+        with patch.object(main_area, "get_active", return_value=_make_identity()):
+            main_area.render_main_area()
 
     run_calls = [
         c for c in mock_st.button.call_args_list
