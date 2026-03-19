@@ -145,6 +145,42 @@ def render_docs_section() -> None:
                         os.unlink(tmp_path)
 
     # -----------------------------------------------------------------------
+    # URL crawl block
+    # -----------------------------------------------------------------------
+    st.subheader("Crawl a URL")
+    col1, col2 = st.columns([4, 1])
+    typed_url = col1.text_input("URL", key="url_input", label_visibility="collapsed")
+    is_crawling = st.session_state.get("url_crawling", False)
+    crawl_clicked = col2.button(
+        "Crawl",
+        key="url_crawl_btn",
+        disabled=(not typed_url.strip()) or is_crawling,
+    )
+
+    if typed_url.strip() and not (
+        typed_url.startswith("http://") or typed_url.startswith("https://")
+    ):
+        st.warning("URL must start with http:// or https://")
+    elif crawl_clicked and typed_url.strip() and not is_crawling:
+        st.session_state["url_crawling"] = True
+        with st.status("Crawling URL...") as status:
+            result = ingest(url=typed_url.strip())
+            if result.status == IngestStatus.SUCCESS:
+                status.update(
+                    label=f"\u2714 {result.chunks_stored} chunks indexed",
+                    state="complete",
+                )
+                st.session_state["url_input"] = ""
+            else:
+                status.update(
+                    label=f"\u2717 {_translate_error(result.error)}",
+                    state="error",
+                )
+        st.session_state["url_crawling"] = False
+        if result.status == IngestStatus.SUCCESS:
+            st.rerun()
+
+    # -----------------------------------------------------------------------
     # Ingested documents list
     # -----------------------------------------------------------------------
     st.subheader("Indexed Documents")
