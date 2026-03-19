@@ -71,7 +71,7 @@ def stream_analysis(
             stage = event.get("stage", "")
             status = event.get("status", "")
 
-            if stage == "error" or status == "failed":
+            if stage == "error":
                 raise RuntimeError(event.get("message", "Pipeline error"))
 
             if stage == "done":
@@ -85,4 +85,4 @@ def stream_analysis(
             }
             stage_log_placeholder.markdown(_render_stage_log(stages))
 
-    return {}
+    raise RuntimeError("Stream ended without a completion event")
