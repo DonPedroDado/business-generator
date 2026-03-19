@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Phase 11 context gathered
-last_updated: "2026-03-19T14:29:11.694Z"
+stopped_at: Completed 11-dashboard-ux-gap-closure/11-01-PLAN.md
+last_updated: "2026-03-19T15:02:48.013Z"
 last_activity: "2026-03-15 — Phase 2 plan 1 complete: IDENTITY-01 satisfied (generate_identity with LiteLLM + ChromaDB)"
 progress:
   total_phases: 11
-  completed_phases: 10
-  total_plans: 37
-  completed_plans: 37
+  completed_phases: 11
+  total_plans: 38
+  completed_plans: 38
   percent: 15
 ---
 
@@ -86,6 +86,7 @@ Progress: [██░░░░░░░░] 15%
 | Phase 09-dashboard-identity-generation P02 | 15min | 2 tasks | 2 files |
 | Phase 09-dashboard-identity-generation P02 | 15min | 3 tasks | 2 files |
 | Phase 10-sse-client-fault-tolerance P01 | 8min | 2 tasks | 2 files |
+| Phase 11-dashboard-ux-gap-closure P01 | 18min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -201,6 +202,10 @@ Recent decisions affecting current work:
 - [Phase 09-02]: _ie_is_first_pin=True stores flag for first-time generation; diff expander skipped when _ie_is_first_pin is True (no prior identity to diff against)
 - [Phase 10-sse-client-fault-tolerance]: Only stage=error is the terminal failure signal — status=failed on fetch stages is non-fatal per pipeline_runner.py design
 - [Phase 10-sse-client-fault-tolerance]: Incomplete streams raise RuntimeError instead of silently returning {} — callers must never proceed on connection drop
+- [Phase 11-01]: get_active imported at main_area module top (not inside render_main_area) — allows patch.object interception in tests and matches sidebar.py pattern
+- [Phase 11-01]: URL crawl block uses col1 text_input + col2 button (4:1 columns); scheme validation before crawl; st.rerun() after with-block on SUCCESS only
+- [Phase 11-01]: help=None when analysis_running=True (even if no identity) — tooltip appears only for missing identity state
+- [Phase 11-01]: Test patching for deferred imports: patch.dict(sys.modules) for module-body imports; patch.object(module, name) for module-level names
 
 ### Pending Todos
 
@@ -214,6 +219,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-19T14:29:11.685Z
-Stopped at: Phase 11 context gathered
-Resume file: .planning/phases/11-dashboard-ux-gap-closure/11-CONTEXT.md
+Last session: 2026-03-19T15:02:48.008Z
+Stopped at: Completed 11-dashboard-ux-gap-closure/11-01-PLAN.md
+Resume file: None

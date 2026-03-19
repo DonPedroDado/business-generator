@@ -22,7 +22,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 8: Python SDK** - Installable Python package with clean public API, full type hints, and Jupyter notebook examples (completed 2026-03-17)
 - [x] **Phase 9: Dashboard Identity Generation** - Add initial identity generation trigger to the dashboard sidebar so first-time users can proceed from document upload to analysis (completed 2026-03-17)
 - [x] **Phase 10: SSE Client Fault Tolerance** - Fix SSE client treating non-fatal per-source fetch failures as fatal errors, restoring graceful degradation in the dashboard (completed 2026-03-19)
-- [ ] **Phase 11: Dashboard UX Gap Closure** - Add URL crawl input to dashboard and guard Run Analysis against missing identity
+- [x] **Phase 11: Dashboard UX Gap Closure** - Add URL crawl input to dashboard and guard Run Analysis against missing identity (completed 2026-03-19)
 
 ## Phase Details
 
@@ -237,4 +237,4 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | 8. Python SDK | 4/4 | Complete    | 2026-03-17 |
 | 9. Dashboard Identity Generation | 2/2 | Complete   | 2026-03-17 |
 | 10. SSE Client Fault Tolerance | 1/1 | Complete    | 2026-03-19 |
-| 11. Dashboard UX Gap Closure | 0/1 | Pending    | |
+| 11. Dashboard UX Gap Closure | 1/1 | Complete   | 2026-03-19 |
