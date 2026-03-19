@@ -10,7 +10,7 @@
 - [x] **INGEST-01**: User can upload PDF documents and receive clear feedback on parse success or failure (silent failures are not acceptable)
 - [x] **INGEST-02**: User can upload XLSX/CSV spreadsheets with table-aware parsing that preserves row/column structure
 - [x] **INGEST-03**: User can upload DOCX/Word documents
-- [x] **INGEST-04**: User can provide a website URL for the tool to crawl and index as internal context
+- [ ] **INGEST-04**: User can provide a website URL for the tool to crawl and index as internal context
 - [x] **INGEST-05**: User can view and manage the list of ingested documents (see what's indexed, remove entries)
 
 ### Market Signals
@@ -42,7 +42,7 @@
 
 ### Web Dashboard
 
-- [x] **DASH-01**: User can access all functionality via a web dashboard (Streamlit)
+- [ ] **DASH-01**: User can access all functionality via a web dashboard (Streamlit)
 - [x] **DASH-02**: Dashboard includes document upload with per-file ingestion progress and error feedback
 - [x] **DASH-03**: Dashboard includes the blend ratio slider that controls retrieval weighting
 - [x] **DASH-04**: Dashboard displays the company identity summary with inline edit capability
@@ -100,7 +100,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INGEST-01 | Phase 1 | Complete |
 | INGEST-02 | Phase 1 | Complete |
 | INGEST-03 | Phase 1 | Complete |
-| INGEST-04 | Phase 1 | Complete |
+| INGEST-04 | Phase 11 (gap closure — dashboard URL input) | Pending |
 | INGEST-05 | Phase 1 | Complete |
 | IDENTITY-01 | Phase 9 (gap closure) | Complete |
 | IDENTITY-02 | Phase 9 (gap closure) | Complete |
@@ -122,7 +122,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REPORT-02 | Phase 6 | Complete |
 | REPORT-03 | Phase 6 | Complete |
 | REPORT-04 | Phase 6 | Complete |
-| DASH-01 | Phase 7 | Complete |
+| DASH-01 | Phase 11 (gap closure — all functionality via dashboard) | Pending |
 | DASH-02 | Phase 7 | Complete |
 | DASH-03 | Phase 7 | Complete |
 | DASH-04 | Phase 9 (gap closure) | Complete |
@@ -135,8 +135,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 - v1 requirements: 33 total
 - Mapped to phases: 33
 - Unmapped: 0
-- Pending (gap closure): 11 (IDENTITY-01, IDENTITY-02, DASH-04, DASH-05, SIGNAL-01–06)
+- Pending (gap closure): 2 (INGEST-04, DASH-01 — Phase 11)
 
 ---
 *Requirements defined: 2026-03-14*
-*Last updated: 2026-03-14 — traceability complete after roadmap creation*
+*Last updated: 2026-03-19 — INGEST-04, DASH-01 reset to pending for Phase 11 gap closure*

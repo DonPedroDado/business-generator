@@ -22,6 +22,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 8: Python SDK** - Installable Python package with clean public API, full type hints, and Jupyter notebook examples (completed 2026-03-17)
 - [x] **Phase 9: Dashboard Identity Generation** - Add initial identity generation trigger to the dashboard sidebar so first-time users can proceed from document upload to analysis (completed 2026-03-17)
 - [x] **Phase 10: SSE Client Fault Tolerance** - Fix SSE client treating non-fatal per-source fetch failures as fatal errors, restoring graceful degradation in the dashboard (completed 2026-03-19)
+- [ ] **Phase 11: Dashboard UX Gap Closure** - Add URL crawl input to dashboard and guard Run Analysis against missing identity
 
 ## Phase Details
 
@@ -202,10 +203,22 @@ Plans:
 Plans:
 - [ ] 10-01-PLAN.md — TDD: write 5 RED tests then apply 2-line fix to sse_client.py (abort condition + incomplete stream guard)
 
+### Phase 11: Dashboard UX Gap Closure
+**Goal**: All user-facing functionality is accessible via the dashboard and users cannot accidentally start analysis without a pinned identity
+**Depends on**: Phase 7 (dashboard), Phase 1 (ingest_url), Phase 2 (identity store)
+**Requirements**: INGEST-04, DASH-01
+**Gap Closure**: Closes INGEST-04 (URL input missing from dashboard) and DASH-01 (all functionality via dashboard) from v1.0 audit. Also closes the critical integration gap: no guard on Run Analysis when no identity is pinned.
+**Success Criteria** (what must be TRUE):
+  1. Dashboard sidebar's Documents section includes a URL text input field — user can enter a URL and click "Crawl" to trigger `ingest_url()` with `st.status()` feedback
+  2. The "Run Analysis" button in `main_area.py` is disabled (with tooltip "Pin a company identity first") when `get_active()` returns `None`
+  3. A user who ingests documents and immediately attempts analysis sees a clear disabled button — no mid-pipeline RuntimeError
+  4. Unit tests cover both new behaviors
+**Plans**: TBD — run `/gsd:plan-phase 11`
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11
 
 Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. If parallelizing, Phase 4 can begin after Phase 1 completes. Phases 9 and 10 are independent gap closure phases — can be executed in parallel.
 
@@ -221,3 +234,4 @@ Note: Phase 4 (Market Fetchers) has no dependency on Phases 2-3 beyond Phase 1. 
 | 8. Python SDK | 4/4 | Complete    | 2026-03-17 |
 | 9. Dashboard Identity Generation | 2/2 | Complete   | 2026-03-17 |
 | 10. SSE Client Fault Tolerance | 1/1 | Complete    | 2026-03-19 |
+| 11. Dashboard UX Gap Closure | 0/? | Pending    | |
